@@ -216,6 +216,23 @@ table.tbl td.wrap{min-width:150px}
 
 footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);color:var(--faint);font-size:12px;line-height:1.65}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- language toggle + RTL ---------- */
+.langtog{display:flex;gap:2px;background:#0d141d;border:1px solid var(--line);border-radius:9px;padding:3px}
+.langtog button{appearance:none;border:0;background:transparent;color:var(--muted);font:700 11.5px/1 var(--mono);letter-spacing:.06em;padding:8px 9px;border-radius:7px;cursor:pointer;min-height:34px}
+.langtog button[aria-pressed="true"]{background:#1b2838;color:#fff;box-shadow:inset 0 0 0 1px rgba(120,170,255,.2)}
+.feats span i{font-style:normal}
+html[dir="rtl"] body{font-family:"SF Arabic","Geeza Pro","Segoe UI",Tahoma,"Noto Naskh Arabic",var(--sans)}
+html[dir="rtl"] .bottomline{border-left:0;border-right:2px solid rgba(75,142,247,.5);padding-left:0;padding-right:13px}
+html[dir="rtl"] .hero h1,html[dir="rtl"] .band,html[dir="rtl"] .sig .nm{letter-spacing:0}
+html[dir="rtl"] .dial .num,html[dir="rtl"] .stat b,html[dir="rtl"] .modelnum,html[dir="rtl"] .brandname{letter-spacing:0}
+.dial .num,.stat b,.modelnum,.chip,.brandname,.brandsub,.live,.eyebrow,.card-h h2{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .dial .num,html[dir="rtl"] .stat b,html[dir="rtl"] .modelnum{direction:ltr}
+html[dir="rtl"] .sig .vv{text-align:left}
+html[dir="rtl"] .card-h,html[dir="rtl"] .verdict,html[dir="rtl"] .ev li{text-align:right}
+html[dir="rtl"] .top-in{flex-direction:row}
+html[dir="rtl"] table.tbl th,html[dir="rtl"] table.tbl td,html[dir="rtl"] .kv th,html[dir="rtl"] .kv td{text-align:right}
+html[dir="rtl"] .formula{direction:ltr;text-align:left}
 @media print{
   body{background:#fff;color:#111}
   .top,.tabs,.btnrow,footer .noprint{display:none!important}
@@ -232,16 +249,20 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
     </div>
     <div>
       <div class="brandname">Signal</div>
-      <div class="brandsub">AI content evidence report</div>
+      <div class="brandsub" data-i18n="brand.sub">AI content evidence report</div>
     </div>
     <div class="spacer"></div>
-    <div class="live"><i></i>Offline</div>
+    <div class="langtog" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">عربي</button>
+    </div>
+    <div class="live"><i></i><span data-i18n="nav.offline">Offline</span></div>
   </div>
   <div class="wrap">
     <div class="tabs" role="tablist" aria-label="Report type">
-      <button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="true" data-tab="text">Text</button>
-      <button role="tab" id="tab-image" aria-controls="panel-image" aria-selected="false" data-tab="image">Image</button>
-      <button role="tab" id="tab-method" aria-controls="panel-method" aria-selected="false" data-tab="method">Method</button>
+      <button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="true" data-tab="text" data-i18n="tab.text">Text</button>
+      <button role="tab" id="tab-image" aria-controls="panel-image" aria-selected="false" data-tab="image" data-i18n="tab.image">Image</button>
+      <button role="tab" id="tab-method" aria-controls="panel-method" aria-selected="false" data-tab="method" data-i18n="tab.method">Method</button>
     </div>
   </div>
 </header>
@@ -250,32 +271,32 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
   <!-- ================= TEXT ================= -->
   <section class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text">
     <div class="hero">
-      <div class="eyebrow">Explainable detection</div>
-      <h1>Paste text. See every signal behind the number.</h1>
-      <p>Eight measurements, each with its own weight and its own failure mode. <b>No black box and no server of its own</b>: the measurement runs in this page, and you can see exactly when the model judge is asked.</p>
+      <div class="eyebrow" data-i18n="hero.text.eyebrow">Explainable detection</div>
+      <h1 data-i18n="hero.text.h1">Paste text. See every signal behind the number.</h1>
+      <p data-i18n="hero.text.p">Eight measurements, each with its own weight and its own failure mode. <b>No black box and no server of its own</b>: the measurement runs in this page, and you can see exactly when the model judge is asked.</p>
       <div class="feats">
-        <span><b>01</b> Burstiness</span>
-        <span><b>02</b> Sentence uniformity</span>
-        <span><b>03</b> Stock phrasing</span>
-        <span><b>04</b> Repeated n-grams</span>
-        <span><b>05</b> Sentence openers</span>
-        <span><b>06</b> Punctuation habits</span>
-        <span><b>07</b> Vocabulary spread</span>
-        <span><b>08</b> Reference baseline</span>
+        <span><b>01</b> <i data-i18n="feat.burst">Burstiness</i></span>
+        <span><b>02</b> <i data-i18n="feat.uniform">Sentence uniformity</i></span>
+        <span><b>03</b> <i data-i18n="feat.stock">Stock phrasing</i></span>
+        <span><b>04</b> <i data-i18n="feat.rep">Repeated n-grams</i></span>
+        <span><b>05</b> <i data-i18n="feat.openers">Sentence openers</i></span>
+        <span><b>06</b> <i data-i18n="feat.punct">Punctuation habits</i></span>
+        <span><b>07</b> <i data-i18n="feat.mattr">Vocabulary spread</i></span>
+        <span><b>08</b> <i data-i18n="feat.base">Reference baseline</i></span>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>Input</h2><span class="hint">essay, paragraph, post, caption</span></div>
-      <textarea id="txt" spellcheck="false" placeholder="Paste or type the text to measure. Nothing leaves this device."></textarea>
+      <div class="card-h"><h2 data-i18n="input.title">Input</h2><span class="hint" data-i18n="input.hint">essay, paragraph, post, caption</span></div>
+      <textarea id="txt" spellcheck="false" data-i18n-ph="input.ph" placeholder="Paste or type the text to measure. Nothing leaves this device unless the model judge runs."></textarea>
       <div class="btnrow">
-        <button class="btn btn-primary" id="btnAnalyze">Run the analysis</button>
-        <label class="btn filelabel">Load .txt<input type="file" id="txtFile" accept=".txt,.md,text/plain"></label>
-        <button class="btn btn-sm" id="btnSampleAI">AI sample</button>
-        <button class="btn btn-sm" id="btnSampleHuman">Human sample</button>
-        <button class="btn btn-ghost btn-sm" id="btnClear">Clear</button>
+        <button class="btn btn-primary" id="btnAnalyze" data-i18n="btn.run">Run the analysis</button>
+        <label class="btn filelabel"><span data-i18n="btn.load">Load .txt</span><input type="file" id="txtFile" accept=".txt,.md,text/plain"></label>
+        <button class="btn btn-sm" id="btnSampleAI" data-i18n="btn.sampleAI">AI sample</button>
+        <button class="btn btn-sm" id="btnSampleHuman" data-i18n="btn.sampleHuman">Human sample</button>
+        <button class="btn btn-ghost btn-sm" id="btnClear" data-i18n="btn.clear">Clear</button>
       </div>
-      <p class="lead" style="margin-top:11px;font-size:12.5px;color:var(--faint)">Under 120 words the report marks itself unreliable. Under 40 words it refuses to print a percentage.</p>
+      <p class="lead" style="margin-top:11px;font-size:12.5px;color:var(--faint)" data-i18n="input.note">Under 120 words the report marks itself unreliable. Under 40 words it refuses to print a percentage.</p>
     </div>
 
     <div id="errBox" hidden style="margin:12px 0;padding:12px 13px;border-radius:12px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.08);color:#f9a3a3;font-size:13.4px"></div>
@@ -285,15 +306,9 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
           <div class="dial">
             <svg width="196" height="196" viewBox="0 0 196 196" aria-hidden="true">
               <defs>
-                <linearGradient id="gAi" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#c2410c"/>
-                </linearGradient>
-                <linearGradient id="gMid" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f5b544"/><stop offset="1" stop-color="#d97706"/>
-                </linearGradient>
-                <linearGradient id="gHu" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f766e"/>
-                </linearGradient>
+                <linearGradient id="gAi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+                <linearGradient id="gMid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5b544"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+                <linearGradient id="gHu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
               </defs>
               <circle cx="98" cy="98" r="82" fill="none" stroke="#141d28" stroke-width="14"/>
               <circle id="dialArc" cx="98" cy="98" r="82" fill="none" stroke="url(#gAi)" stroke-width="14"
@@ -302,7 +317,7 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
             <div class="val">
               <div>
                 <div class="num"><span id="scoreNum">0</span><small>%</small></div>
-                <div class="cap">AI-pattern index</div>
+                <div class="cap" data-i18n="res.cap">AI-pattern index</div>
               </div>
             </div>
           </div>
@@ -317,12 +332,12 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
       </div>
 
       <div class="card reveal">
-        <div class="card-h"><h2>Signal by signal</h2><span class="hint">tap a row for the measurement and its failure mode</span></div>
+        <div class="card-h"><h2 data-i18n="signals.title">Signal by signal</h2><span class="hint" data-i18n="signals.hint">tap a row for the measurement and its failure mode</span></div>
         <div class="siglist" id="signalList"></div>
       </div>
 
       <div class="card reveal">
-        <div class="card-h"><h2>Evidence in the text</h2><span class="hint">stock phrasing, highlighted where it appears</span></div>
+        <div class="card-h"><h2 data-i18n="evidence.title">Evidence in the text</h2><span class="hint" data-i18n="evidence.hint">stock phrasing, highlighted where it appears</span></div>
         <p class="lead" id="hlLead" style="margin-bottom:2px"></p>
         <div class="hl" id="highlightBox"></div>
       </div>
@@ -330,12 +345,12 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
       <div class="card reveal">
         <div class="caveat">
           <span class="ic">!</span>
-          <div><b>A signal, not evidence of misconduct.</b> This index measures patterns that AI models produce more often than people do. Formal human writing, translated text and non-native English often land in the same range, and edited AI text often does not. A high score is a reason to ask a question, never a finding.</div>
+          <div><b data-i18n="caveat.title">A signal, not evidence of misconduct.</b> <span data-i18n="caveat.body">This index measures patterns that AI models produce more often than people do.</span></div>
         </div>
         <div class="btnrow">
-          <button class="btn btn-sm" id="btnCopy">Copy summary</button>
-          <button class="btn btn-sm" id="btnPrint">Print / save PDF</button>
-          <button class="btn btn-ghost btn-sm" data-goto="method">Full method</button>
+          <button class="btn btn-sm" id="btnCopy" data-i18n="btn.copy">Copy summary</button>
+          <button class="btn btn-sm" id="btnPrint" data-i18n="btn.print">Print / save PDF</button>
+          <button class="btn btn-ghost btn-sm" data-goto="method" data-i18n="btn.method">Full method</button>
         </div>
       </div>
     </div>
@@ -344,24 +359,24 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
   <!-- ================= IMAGE ================= -->
   <section class="panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
     <div class="hero">
-      <div class="eyebrow">Provenance check</div>
-      <h1>Read what the file says about itself.</h1>
-      <p>Provenance records, generator signatures, camera metadata, container structure. <b>When the metadata is gone, it says so</b> instead of guessing from pixels.</p>
+      <div class="eyebrow" data-i18n="img.eyebrow">Provenance check</div>
+      <h1 data-i18n="img.h1">Read what the file says about itself.</h1>
+      <p data-i18n="img.p">Provenance records, generator signatures, camera metadata, container structure. <b>When the metadata is gone, it says so</b> instead of guessing from pixels.</p>
       <div class="feats">
-        <span><b>A</b> EXIF + camera tags</span>
-        <span><b>B</b> C2PA / Content Credentials</span>
-        <span><b>C</b> PNG text chunks</span>
-        <span><b>D</b> XMP + IPTC</span>
-        <span><b>E</b> Generator signatures</span>
-        <span><b>F</b> Size + compression</span>
+        <span><b>A</b> <i data-i18n="img.feat.a">EXIF + camera tags</i></span>
+        <span><b>B</b> <i data-i18n="img.feat.b">C2PA / Content Credentials</i></span>
+        <span><b>C</b> <i data-i18n="img.feat.c">PNG text chunks</i></span>
+        <span><b>D</b> <i data-i18n="img.feat.d">XMP + IPTC</i></span>
+        <span><b>E</b> <i data-i18n="img.feat.e">Generator signatures</i></span>
+        <span><b>F</b> <i data-i18n="img.feat.f">Size + compression</i></span>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>Input</h2><span class="hint">JPEG, PNG, WebP, HEIC, AVIF</span></div>
+      <div class="card-h"><h2 data-i18n="img.input.title">Input</h2><span class="hint" data-i18n="img.input.hint">JPEG, PNG, WebP, HEIC, AVIF</span></div>
       <label class="drop" id="dropZone">
-        <b>Choose an image, or drop it here</b>
-        <small>Only the file's own bytes are read, on this device.</small>
+        <b data-i18n="img.drop.title">Choose an image, or drop it here</b>
+        <small data-i18n="img.drop.sub">Only the file's own bytes are read, on this device.</small>
         <input type="file" id="imgFile" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
       </label>
       <div class="preview" id="imgPreview"><img id="imgPreviewImg" alt="Selected image"></div>
@@ -376,17 +391,17 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
         <ul class="ev" id="evidenceList"></ul>
       </div>
       <div class="card reveal">
-        <div class="card-h"><h2>Metadata found</h2><span class="hint">every field read from the file</span></div>
+        <div class="card-h"><h2 data-i18n="img.meta.title">Metadata found</h2><span class="hint" data-i18n="img.meta.hint">every field read from the file</span></div>
         <table class="kv" id="metaTable"><tbody></tbody></table>
       </div>
       <div class="card reveal">
-        <div class="card-h"><h2>File facts</h2><span class="hint">container, dimensions, encoding</span></div>
+        <div class="card-h"><h2 data-i18n="img.facts.title">File facts</h2><span class="hint" data-i18n="img.facts.hint">container, dimensions, encoding</span></div>
         <table class="kv" id="techTable"><tbody></tbody></table>
       </div>
       <div class="card reveal">
         <div class="caveat">
           <span class="ic">!</span>
-          <div><b>What this check cannot tell you.</b> It cannot see pixel watermarks such as SynthID. It cannot judge a stripped file: screenshots, WhatsApp, Instagram and most messaging apps delete metadata, so a real photo and an AI image look identical afterwards. Metadata can be forged or restored. "No provenance data found" means exactly that, and nothing more.</div>
+          <div><b data-i18n="img.caveat.title">What this check cannot tell you.</b> <span data-i18n="img.caveat.body">It cannot see pixel watermarks such as SynthID.</span></div>
         </div>
       </div>
     </div>
@@ -395,70 +410,61 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
   <!-- ================= METHOD ================= -->
   <section class="panel method" id="panel-method" role="tabpanel" aria-labelledby="tab-method" hidden>
     <div class="hero">
-      <div class="eyebrow">Method</div>
-      <h1>The whole calculation, in the open.</h1>
-      <p>Weights, formulas, reference samples, failure modes. Everything a reader needs to check the number instead of trusting it.</p>
+      <div class="eyebrow" data-i18n="method.eyebrow">Method</div>
+      <h1 data-i18n="method.h1">The whole calculation, in the open.</h1>
+      <p data-i18n="method.p">Weights, formulas, reference samples, failure modes. Everything a reader needs to check the number instead of trusting it.</p>
     </div>
 
     <div class="card">
-      <h3>How the index is built</h3>
-      <p>The text index is a weighted average of eight measurable signals. Each signal is scored from 0 (human-typical) to 1 (AI-typical), then multiplied by its weight. The weights add up to 1, so the result is the share of available evidence pointing one way, not a probability.</p>
-      <div class="formula">index = 100 &times; &Sigma;( w&#7522; &times; s&#7522; ) / &Sigma; w&#7522;   over the signals that could be computed</div>
-      <p style="margin-top:10px">When a signal cannot be computed for the input (the stock-phrase list is English-only, for example), it drops out and its weight is redistributed. The result screen prints the weight and the contribution of every signal, so the arithmetic can be re-done by hand.</p>
+      <h3 data-i18n="method.h.index">How the index is built</h3>
+      <p data-i18n="method.index.p">The text index is a weighted average of eight measurable signals. Each signal is scored from 0 (human-typical) to 1 (AI-typical), then multiplied by its weight.</p>
+      <div class="formula">index = 100 &times; &Sigma;( w&#7522; &times; s&#7522; ) / &Sigma; w&#7522;</div>
+      <p style="margin-top:10px" data-i18n="method.index.p2">When a signal cannot be computed for the input, it drops out and its weight is redistributed.</p>
 
-      <h3>Signals, weights, failure modes</h3>
+      <h3 data-i18n="method.h.signals">Signals, weights, failure modes</h3>
       <table class="tbl" id="weightsTable">
-        <thead><tr><th>#</th><th>Signal</th><th>Weight</th><th>What it measures</th><th>Where it fails</th></tr></thead>
+        <thead><tr><th>#</th><th data-i18n="method.th.signal">Signal</th><th data-i18n="method.th.weight">Weight</th><th data-i18n="method.th.measures">What it measures</th><th data-i18n="method.th.fails">Where it fails</th></tr></thead>
         <tbody></tbody>
       </table>
 
-      <h3>The reference baseline</h3>
-      <p>Signal positions are anchored to a small reference set carried inside this page: six human-written samples and six AI-written samples. The table is produced by the same code that scores your text, at load time. It is a sanity check, not a benchmark: n = 6 per class shows direction, it does not support an accuracy claim.</p>
+      <h3 data-i18n="method.h.baseline">The reference baseline</h3>
+      <p data-i18n="method.baseline.p">Signal positions are anchored to a small reference set carried inside this page: six human-written samples and six AI-written samples.</p>
       <table class="tbl" id="baselineTable">
-        <thead><tr><th>Sample</th><th>Class</th><th>Words</th><th>Burstiness</th><th>Stock /1k</th><th>Repeated 4-grams</th></tr></thead>
+        <thead><tr><th data-i18n="method.th.sample">Sample</th><th data-i18n="method.th.class">Class</th><th data-i18n="method.th.words">Words</th><th data-i18n="method.th.burst">Burstiness</th><th data-i18n="method.th.stock">Stock /1k</th><th data-i18n="method.th.rep">Repeated 4-grams</th></tr></thead>
         <tbody></tbody>
       </table>
 
-      <h3>Stock-phrase list</h3>
-      <p>Matched case-insensitively as literal phrases, counted once per occurrence and normalised per 1,000 words. Phrases marked <b>2</b> are rare in edited human prose and frequent in assistant output; phrases marked <b>1</b> also appear in ordinary formal writing, so the reference set keeps them honest.</p>
+      <h3 data-i18n="method.h.phrases">Stock-phrase list</h3>
+      <p data-i18n="method.phrases.p">Matched case-insensitively as literal phrases, counted once per occurrence and normalised per 1,000 words.</p>
       <div class="chipset" id="phraseChips"></div>
 
-      <h3>Confidence</h3>
-      <p>The report labels its own confidence from two facts only: how many words it saw, and how many signals were computable. Under 120 words it says low. It never says high, because no threshold on this index has been validated against a labelled corpus.</p>
+      <h3 data-i18n="method.h.confidence">Confidence</h3>
+      <p data-i18n="method.confidence.p">The report labels its own confidence from two facts only: how many words it saw, and how many signals were computable.</p>
 
-      <h3>Answering "how do you know?"</h3>
-      <div class="qa">
-        <b>If someone asks how the tool knows</b>
-        <p>It does not know. It measures. On this text it measured sentence-length variation, repeated word sequences, a fixed list of stock phrases, punctuation habits, vocabulary spread, and where those numbers sit against a reference set. Each one is printed on the result screen with its weight and its failure mode. The percentage is those measurements combined. It is a reason to look closer, not a conclusion.</p>
-      </div>
-      <div class="qa">
-        <b>What would make this report wrong</b>
-        <p>Human writing that is formal, translated, templated, or polished by a grammar tool drifts toward the AI side of every signal. AI writing that has been rewritten by hand, shortened, or written in a chatty register drifts toward the human side. Neither error is visible from the inside, which is exactly why the index is not presented as proof.</p>
-      </div>
-      <div class="qa">
-        <b>What is deliberately not here</b>
-        <p>No trained classifier, no language model, no cloud API, no telemetry. A model would raise accuracy on a benchmark while hiding the reasoning, and the reasoning is the point of this tool. The cost of that choice is stated on every result: this is a heuristic index, not a calibrated probability.</p>
-      </div>
+      <h3 data-i18n="method.h.qa">Answering "how do you know?"</h3>
+      <div class="qa"><b data-i18n="method.qa1.b">If someone asks how the tool knows</b><p data-i18n="method.qa1.p">It does not know. It measures.</p></div>
+      <div class="qa"><b data-i18n="method.qa2.b">What would make this report wrong</b><p data-i18n="method.qa2.p">Human writing that is formal, translated, templated, or polished by a grammar tool drifts toward the AI side of every signal.</p></div>
+      <div class="qa"><b data-i18n="method.qa3.b">What is deliberately not here</b><p data-i18n="method.qa3.p">No trained classifier, no language model, no cloud API, no telemetry.</p></div>
 
-      <h3>Known limits</h3>
+      <h3 data-i18n="method.h.limits">Known limits</h3>
       <ul>
-        <li>No model is used, so there is no published accuracy figure to quote.</li>
-        <li>No network requests. The page works from a local file and keeps working offline, which also means it cannot look anything up.</li>
-        <li>English is the only language with a stock-phrase list. Other languages still get the structural signals, and the report says so.</li>
-        <li>Text under 120 words is flagged unreliable; under 40 words no percentage is printed.</li>
-        <li>Images are judged on metadata only. Stripped files are reported as unjudgeable, never guessed at.</li>
-        <li>Pixel watermarks such as SynthID are invisible to this tool and to any browser-only tool.</li>
-        <li>The reference set is small and hand-assembled. It is documented above so it can be replaced with a proper labelled corpus.</li>
+        <li data-i18n="method.li1">No model is used, so there is no published accuracy figure to quote.</li>
+        <li data-i18n="method.li2">No network requests except the optional model judge.</li>
+        <li data-i18n="method.li3">English is the only language with a stock-phrase list.</li>
+        <li data-i18n="method.li4">Text under 120 words is flagged unreliable; under 40 words no percentage is printed.</li>
+        <li data-i18n="method.li5">Images are judged on metadata only.</li>
+        <li data-i18n="method.li6">Pixel watermarks such as SynthID are invisible to this tool.</li>
+        <li data-i18n="method.li7">The reference set is small and hand-assembled.</li>
       </ul>
-      <p style="margin-top:16px;color:var(--faint);font-size:12px;font-family:var(--mono)">v1.0 &middot; built 15 Dec 2026 &middot; single static file &middot; no dependencies &middot; no tracking</p>
+      <p style="margin-top:16px;color:var(--faint);font-size:12px;font-family:var(--mono)" data-i18n="method.version">v1.1 &middot; 15 Dec 2026 &middot; single static file &middot; no dependencies</p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><b style="color:var(--muted)">Signal</b> measures writing patterns and file metadata. It does not identify authorship, and its output is not proof of anything. Treat every result as one signal among several, and give the person a chance to respond before drawing a conclusion.</p>
-    <p class="noprint" style="margin-top:8px">The measurements run on this device. The only outbound request is the optional model judge, which sends the pasted text to the public endpoint named on the result screen. Switch it off and nothing leaves the browser.</p>
+    <p data-i18n="footer.p"><b>Signal</b> measures writing patterns and file metadata.</p>
+    <p class="noprint" style="margin-top:8px" data-i18n="footer.p2">The measurements run on this device.</p>
   </div>
 </footer>
 <script>
@@ -1235,53 +1241,53 @@ var SignalImage = (function () {
     var software = report.meta['Software'] || report.meta['CreatorTool'] || '';
 
     if (report.hasJumbf || prov.some(function (p) { return /C2PA/i.test(p.label); })) {
-      ev.push({ tag: 'strong', text: 'C2PA / JUMBF provenance container present in the file. This is a signed manifest: the strongest evidence this tool can report.' });
+      ev.push({ tag: 'strong', code: 'c2pa', text: 'C2PA / JUMBF provenance container present in the file.' });
     }
     if (promptLike.length) {
-      ev.push({ tag: 'strong', text: 'Generation parameters found in the metadata: ' + promptLike.slice(0, 5).join(', ') + '. Diffusion tools write these; cameras do not.' + (promptQuote ? ' The prompt recorded in the file reads "' + promptQuote + '".' : '') });
+      ev.push({ tag: 'strong', code: 'params', params: { list: promptLike.slice(0, 5).join(', '), q: promptQuote }, text: 'Generation parameters found in the metadata.' });
     }
     if (gens.length) {
-      ev.push({ tag: 'strong', text: 'Generator signature in the file: ' + gens.map(function (g) { return g.label; }).join(', ') + '.' });
+      ev.push({ tag: 'strong', code: 'gensig', params: { list: gens.map(function (g) { return g.label; }).join(', ') }, text: 'Generator signature in the file.' });
     }
     if (report.camera.length >= 3 && recognisedCamera) {
-      ev.push({ tag: 'moderate', text: 'Camera capture metadata present from a recognised camera maker (' + makeModel.trim() + '): ' + report.camera.slice(0, 5).join(', ') + '. It can be copied or forged, but it is not something a generator normally writes.' });
+      ev.push({ tag: 'moderate', code: 'camera', params: { maker: makeModel.trim(), fields: report.camera.slice(0, 5).join(', ') }, text: 'Camera capture metadata present.' });
     } else if (report.camera.length && !recognisedCamera && makeModel.trim()) {
-      ev.push({ tag: 'weak', text: 'A device maker is recorded ("' + makeModel.trim() + '") but it is not a camera brand this tool recognises. Treat that field as unverified.' });
+      ev.push({ tag: 'weak', code: 'unknownMaker', params: { maker: makeModel.trim() }, text: 'Unrecognised device maker.' });
     }
     if (eds.length) {
-      ev.push({ tag: 'weak', text: 'Editor signature found: ' + eds.map(function (e) { return e.label; }).join(', ') + '. Evidence of editing, not of generation.' });
+      ev.push({ tag: 'weak', code: 'editor', params: { list: eds.map(function (e) { return e.label; }).join(', ') }, text: 'Editor signature found.' });
     }
     if (msgs.length) {
-      ev.push({ tag: 'weak', text: 'Messaging app signature: ' + msgs.map(function (m) { return m.label; }).join(', ') + '. Re-encoded files lose their metadata.' });
+      ev.push({ tag: 'weak', code: 'messenger', params: { list: msgs.map(function (m) { return m.label; }).join(', ') }, text: 'Messaging app signature.' });
     }
     if (report.sizeMatch) {
-      ev.push({ tag: 'weak', text: 'Dimensions ' + report.dims.w + 'x' + report.dims.h + ' match a common output size: ' + report.sizeMatch + '. Weak on its own; crops and resizes land on these too.' });
+      ev.push({ tag: 'weak', code: 'size', params: { w: report.dims.w, h: report.dims.h, what: report.sizeMatch }, text: 'Dimensions match a common output size.' });
     }
     if (!metaKeys.length) {
-      ev.push({ tag: 'none', text: 'No descriptive metadata at all. The file carries no EXIF, no text chunks and no provenance record, so the question cannot be answered from this copy.' });
+      ev.push({ tag: 'none', code: 'nometa', text: 'No descriptive metadata at all.' });
     }
     if (report.format === 'PNG' && report.pngChunkTypes && report.pngChunkTypes.filter(function (t) { return ['tEXt', 'iTXt', 'zTXt', 'eXIf', 'caBX', 'iCCP', 'gAMA', 'sRGB'].indexOf(t) >= 0; }).length === 0) {
-      ev.push({ tag: 'none', text: 'The PNG holds only image data chunks (IHDR, IDAT, IEND). That is what a file looks like after a stripping tool or a screenshot, whatever its origin.' });
+      ev.push({ tag: 'none', code: 'pngstripped', text: 'The PNG holds only image data chunks.' });
     }
     if (report.format === 'JPEG' && !report.hasExif) {
-      ev.push({ tag: 'none', text: 'No EXIF block in this JPEG. Phones and cameras normally write one, and so do several generators, so its absence says nothing either way.' });
+      ev.push({ tag: 'none', code: 'jpegnoexif', text: 'No EXIF block in this JPEG.' });
     }
     if (report.notes.length) report.notes.forEach(function (n) { ev.push({ tag: 'weak', text: n }); });
 
     if (report.hasJumbf || prov.length) {
       if (gens.length || promptLike.length) {
-        report.verdict = { kind: 'gen', title: 'Signed provenance, AI generation declared', body: 'The file carries a Content Credentials manifest, and the manifest or its metadata names an AI generator. This is a declaration made by the producing tool, and it is the closest thing to a receipt an image can carry.' };
+        report.verdict = { kind: 'gen', vkind: 'gen', title: 'Signed provenance, AI generation declared', body: 'The file carries a Content Credentials manifest, and the manifest or its metadata names an AI generator. This is a declaration made by the producing tool, and it is the closest thing to a receipt an image can carry.' };
       } else {
-        report.verdict = { kind: 'edit', title: 'Signed provenance found', body: 'A Content Credentials manifest is present, which records who handled the file and with which tools. Read the fields below to see whether generation is declared. Presence alone proves the file was handled by a C2PA-aware tool, not that it is synthetic.' };
+        report.verdict = { kind: 'edit', vkind: 'c2pa', title: 'Signed provenance found', body: 'A Content Credentials manifest is present, which records who handled the file and with which tools. Read the fields below to see whether generation is declared. Presence alone proves the file was handled by a C2PA-aware tool, not that it is synthetic.' };
       }
     } else if (gens.length || promptLike.length) {
-      report.verdict = { kind: 'gen', title: 'Generator metadata found', body: 'The file carries a signature or parameters left by an AI image tool. Metadata can be edited, but a prompt or a diffusion parameter block is rarely written by accident.' };
+      report.verdict = { kind: 'gen', vkind: 'genmeta', title: 'Generator metadata found', body: 'The file carries a signature or parameters left by an AI image tool. Metadata can be edited, but a prompt or a diffusion parameter block is rarely written by accident.' };
     } else if (report.camera.length >= 3 && recognisedCamera) {
-      report.verdict = { kind: 'cam', title: 'Camera capture metadata present', body: 'The EXIF block names a camera, a lens or exposure settings. That is evidence the file came out of a camera pipeline, though EXIF can be copied between files and says nothing about later edits.' };
+      report.verdict = { kind: 'cam', vkind: 'cam', title: 'Camera capture metadata present', body: 'The EXIF block names a camera, a lens or exposure settings. That is evidence the file came out of a camera pipeline, though EXIF can be copied between files and says nothing about later edits.' };
     } else if (eds.length) {
-      report.verdict = { kind: 'edit', title: 'Edited, generation not declared', body: 'An image editor left its name in the file and no generator did. That fits a photo that was edited, and it also fits a generated image that was opened and re-saved.' };
+      report.verdict = { kind: 'edit', vkind: 'edit', title: 'Edited, generation not declared', body: 'An image editor left its name in the file and no generator did. That fits a photo that was edited, and it also fits a generated image that was opened and re-saved.' };
     } else {
-      report.verdict = { kind: 'none', title: 'No provenance data found', body: 'Nothing in this file says where it came from: no Content Credentials, no generator signature, no camera metadata. From the bytes alone this copy cannot be judged. That is a limit of the file, not a verdict on the image.' };
+      report.verdict = { kind: 'none', vkind: 'none', title: 'No provenance data found', body: 'Nothing in this file says where it came from: no Content Credentials, no generator signature, no camera metadata. From the bytes alone this copy cannot be judged. That is a limit of the file, not a verdict on the image.' };
     }
 
     return report;
@@ -1290,6 +1296,443 @@ var SignalImage = (function () {
   return { analyze: analyze, _internals: { parseJpeg: parseJpeg, parsePng: parsePng, parseTiff: parseTiff, textWindows: textWindows } };
 })();
 /* IMGENGINE-END */
+</script>
+<script>
+/* =========================================================================
+   Interface language. English and Arabic, both complete, RTL mirroring.
+   ========================================================================= */
+var I18N = {
+  en: {
+    dir: 'ltr',
+    'method.eyebrow': 'Method',
+    'method.h1': 'The whole calculation, in the open.',
+    'method.p': 'Weights, formulas, reference samples, failure modes. Everything a reader needs to check the number instead of trusting it.',
+    'method.h.index': 'How the index is built',
+    'method.index.p': 'The text index is a weighted average of eight measurable signals. Each signal is scored from 0 (human-typical) to 1 (AI-typical), then multiplied by its weight. The weights add up to 1, so the result is the share of available evidence pointing one way, not a probability.',
+    'method.index.p2': 'When a signal cannot be computed for the input (the stock-phrase list is English-only, for example), it drops out and its weight is redistributed. The result screen prints the weight and the contribution of every signal, so the arithmetic can be re-done by hand.',
+    'method.h.signals': 'Signals, weights, failure modes',
+    'method.th.signal': 'Signal', 'method.th.weight': 'Weight', 'method.th.measures': 'What it measures', 'method.th.fails': 'Where it fails',
+    'method.h.baseline': 'The reference baseline',
+    'method.baseline.p': 'Signal positions are anchored to a small reference set carried inside this page: six human-written samples and six AI-written samples. The table is produced by the same code that scores your text. n = 6 per class shows direction, it does not support an accuracy claim.',
+    'method.th.sample': 'Sample', 'method.th.class': 'Class', 'method.th.words': 'Words', 'method.th.burst': 'Burstiness', 'method.th.stock': 'Stock /1k', 'method.th.rep': 'Repeated 4-grams',
+    'method.h.phrases': 'Stock-phrase list',
+    'method.phrases.p': 'Matched case-insensitively as literal phrases, counted once per occurrence and normalised per 1,000 words. Phrases marked 2 are rare in edited human prose and frequent in assistant output; phrases marked 1 also appear in ordinary formal writing.',
+    'method.h.confidence': 'Confidence',
+    'method.confidence.p': 'The report labels its own confidence from two facts only: how many words it saw, and how many signals were computable. Under 120 words it says low. It never says high, because no threshold on this index has been validated against a labelled corpus.',
+    'method.h.qa': 'Answering "how do you know?"',
+    'method.qa1.b': 'If someone asks how the tool knows',
+    'method.qa1.p': 'It does not know. It measures. On this text it measured sentence-length variation, repeated word sequences, a fixed list of stock phrases, punctuation habits, vocabulary spread, and where those numbers sit against a reference set. Each one is printed on the result screen with its weight and its failure mode. The percentage is those measurements combined. It is a reason to look closer, not a conclusion.',
+    'method.qa2.b': 'What would make this report wrong',
+    'method.qa2.p': 'Human writing that is formal, translated, templated, or polished by a grammar tool drifts toward the AI side of every signal. AI writing that has been rewritten by hand, shortened, or written in a chatty register drifts toward the human side. Neither error is visible from the inside, which is exactly why the index is not presented as proof.',
+    'method.qa3.b': 'What is deliberately not here',
+    'method.qa3.p': 'No trained classifier, no language model, no cloud API, no telemetry. A model would raise accuracy on a benchmark while hiding the reasoning, and the reasoning is the point of this tool.',
+    'method.h.limits': 'Known limits',
+    'method.li1': 'No model is used in the measurement, so there is no published accuracy figure to quote.',
+    'method.li2': 'No network requests except the optional model judge. The page works offline and keeps working without a connection.',
+    'method.li3': 'English is the only language with a stock-phrase list. Other languages still get the structural signals, and the report says so.',
+    'method.li4': 'Text under 120 words is flagged unreliable; under 40 words no percentage is printed.',
+    'method.li5': 'Images are judged on metadata only. Stripped files are reported as unjudgeable, never guessed at.',
+    'method.li6': 'Pixel watermarks such as SynthID are invisible to this tool and to any browser-only tool.',
+    'method.li7': 'The reference set is small and hand-assembled. It is documented above so it can be replaced with a proper labelled corpus.',
+    'method.version': 'v1.1 &middot; 15 Dec 2026 &middot; single static file &middot; no dependencies &middot; no tracking',
+    'join.and': ' and ',
+    'brand.sub': 'AI content evidence report',
+    'nav.offline': 'Offline',
+    'tab.text': 'Text', 'tab.image': 'Image', 'tab.method': 'Method',
+    'lang.label': 'Language',
+
+    'hero.text.eyebrow': 'Explainable detection',
+    'hero.text.h1': 'Paste text. See every signal behind the number.',
+    'hero.text.p': 'Eight measurements, each with its own weight and its own failure mode. <b>No black box and no server of its own</b>: the measurement runs in this page, and you can see exactly when the model judge is asked.',
+    'feat.burst': 'Burstiness', 'feat.uniform': 'Sentence uniformity', 'feat.stock': 'Stock phrasing',
+    'feat.rep': 'Repeated n-grams', 'feat.openers': 'Sentence openers', 'feat.punct': 'Punctuation habits',
+    'feat.mattr': 'Vocabulary spread', 'feat.base': 'Reference baseline',
+
+    'input.title': 'Input', 'input.hint': 'essay, paragraph, post, caption',
+    'input.ph': 'Paste or type the text to measure. Nothing leaves this device unless the model judge runs.',
+    'btn.run': 'Run the analysis', 'btn.load': 'Load .txt', 'btn.sampleAI': 'AI sample',
+    'btn.sampleHuman': 'Human sample', 'btn.clear': 'Clear',
+    'input.note': 'Under 120 words the report marks itself unreliable. Under 40 words it refuses to print a percentage.',
+
+    'res.cap': 'AI-pattern index',
+    'chip.words': '{n} words',
+    'chip.conf': 'Confidence: {v}',
+    'chip.local': 'Local engine {v}%',
+    'chip.model': 'Model judge {v}%',
+    'chip.modelAsking': 'Model judge: asking...',
+    'chip.modelUnavailable': 'Model judge unavailable',
+    'chip.modelOff': 'Model judge off',
+    'chip.disagree': 'Signals disagree',
+
+    'stats.sentences': 'sentences', 'stats.avg': 'words / sentence', 'stats.burst': 'burstiness',
+    'stats.stock': 'stock phrases', 'stats.rep': 'repeated 4-grams', 'stats.paras': 'paragraphs',
+
+    'signals.title': 'Signal by signal', 'signals.hint': 'tap a row for the measurement and its failure mode',
+    'sig.measured': 'measured', 'sig.score': 'signal score', 'sig.weight': 'weight',
+    'sig.contribution': 'contribution', 'sig.reference': 'reference', 'sig.fails': 'Where it fails:',
+    'sig.notApplied': 'not applied', 'sig.points': '{v} pts', 'sig.towardAI': '{v} / 100 toward AI',
+    'sig.weightOf': '{v}% of the index', 'sig.contributionOf': '{v} points of the final number',
+
+    'evidence.title': 'Evidence in the text', 'evidence.hint': 'stock phrasing, highlighted where it appears',
+    'evidence.found': '{n} phrase(s) from the stock list appear here. Darker marks are the strongly AI-typical ones.',
+    'evidence.none': 'Nothing from the stock-phrase list appears. That is one signal, not a clean bill of health.',
+    'evidence.injection': 'The text also contains wording aimed at an automatic reader, highlighted in red. That is a red flag about intent, not about authorship.',
+
+    'caveat.title': 'A signal, not evidence of misconduct.',
+    'caveat.body': 'This index measures patterns that AI models produce more often than people do. Formal human writing, translated text and non-native English often land in the same range, and edited AI text often does not. A high score is a reason to ask a question, never a finding.',
+    'btn.copy': 'Copy summary', 'btn.copied': 'Copied', 'btn.print': 'Print / save PDF', 'btn.method': 'Full method',
+
+    'img.eyebrow': 'Provenance check',
+    'img.h1': 'Read what the file says about itself.',
+    'img.p': 'Provenance records, generator signatures, camera metadata, container structure. <b>When the metadata is gone, it says so</b> instead of guessing from pixels.',
+    'img.feat.a': 'EXIF + camera tags', 'img.feat.b': 'C2PA / Content Credentials', 'img.feat.c': 'PNG text chunks',
+    'img.feat.d': 'XMP + IPTC', 'img.feat.e': 'Generator signatures', 'img.feat.f': 'Size + compression',
+    'img.input.title': 'Input', 'img.input.hint': 'JPEG, PNG, WebP, HEIC, AVIF',
+    'img.drop.title': 'Choose an image, or drop it here', 'img.drop.sub': "Only the file's own bytes are read, on this device.",
+    'img.meta.title': 'Metadata found', 'img.meta.hint': 'every field read from the file',
+    'img.facts.title': 'File facts', 'img.facts.hint': 'container, dimensions, encoding',
+    'img.caveat.title': 'What this check cannot tell you.',
+    'img.caveat.body': 'It cannot see pixel watermarks such as SynthID. It cannot judge a stripped file: screenshots, WhatsApp, Instagram and most messaging apps delete metadata, so a real photo and an AI image look identical afterwards. Metadata can be forged or restored. "No provenance data found" means exactly that, and nothing more.',
+    'img.reading.title': 'Reading the file...', 'img.reading.body': 'Parsing {name} ({kb} KB) on this device.',
+    'img.readfail.title': 'The file could not be read', 'img.readfail.body': 'The browser refused to read this file ({err}). Try choosing it again from Files.',
+    'img.analysefail.title': 'The file could not be analysed', 'img.analysefail.body': 'This page hit an error reading the file: {err}. Nothing was guessed in its place.',
+    'img.facts.file': 'file', 'img.facts.format': 'format', 'img.facts.size': 'size', 'img.facts.dims': 'dimensions',
+    'img.facts.bpp': 'bits per pixel', 'img.facts.sizeMatch': 'known size match', 'img.facts.camera': 'camera fields',
+    'img.facts.sigs': 'signatures', 'img.facts.parts': 'container parts', 'img.facts.none': 'none found', 'img.facts.na': 'not read',
+    'ev.strong': 'strong', 'ev.moderate': 'moderate', 'ev.weak': 'weak', 'ev.none': 'none',
+
+    'model.title': 'Model judge', 'model.hint': '{label} &middot; sends the text to {host}',
+    'model.notAsked': 'Not asked yet.', 'model.ask': 'Ask the model', 'model.retry': 'Try the model again',
+    'model.running': 'Asking the model for a second opinion. It usually takes a few seconds.',
+    'model.estimate': 'model estimate', 'model.confidence': 'model confidence: {v}',
+    'model.wouldChange': 'What would change its verdict',
+    'model.weightNote': "This is the model's own estimate, not a calibrated probability, and it can be fooled by text written to please it. It carries {w} of the combined number.",
+    'model.off': 'Switched off. Only the local measurements are used.', 'model.off.btn': 'Turn the model judge on',
+    'model.settings.summary': 'Use your own model endpoint',
+    'model.settings.p': 'Any OpenAI-compatible endpoint works (Groq, Gemini, OpenAI, a local server). The key is stored in this browser only, never in the page or the repo.',
+    'model.save': 'Save', 'model.remove': 'Remove',
+    'model.ep.ph': 'https://api.example.com/v1/chat/completions', 'model.model.ph': 'model name', 'model.key.ph': 'API key (optional)',
+    'model.badSettings': 'An endpoint URL and a model name are both needed.',
+    'model.unreadable': 'The model replied in a form this page could not read. Its raw answer is below.',
+    'model.localStands': 'The local measurements above stand on their own. Nothing was invented to fill the gap.',
+    'model.rateLimited': 'The free public model allows one reply every 45 seconds. Try again in {v}.',
+    'model.aliasDown': 'The free public endpoint is currently rejecting its own model name on this network, on both of its routes. That is their outage, not a problem with the text. The local measurements above stand on their own, and you can point the judge at your own endpoint below.',
+    'model.timeout': 'The model did not answer within {v} seconds.',
+    'model.cooldown': 'Next free slot opens in <b>{v}</b> seconds.',
+
+    'band.strong': 'Strong AI-pattern signals', 'band.ai': 'AI-leaning', 'band.mid': 'Inconclusive',
+    'band.human': 'Human-leaning', 'band.strongHuman': 'Strong human-pattern signals',
+    'band.none': 'Not enough text', 'band.disagree': 'Signals disagree',
+    'band.strong.note': 'Most measurable signals and the model judge sit on the AI side.',
+    'band.ai.note': 'Several signals point toward AI drafting. None of them decides alone.',
+    'band.mid.note': 'The evidence does not separate this text either way.',
+    'band.human.note': 'Most signals sit closer to the human reference samples.',
+    'band.strongHuman.note': 'Structure and phrasing look like unprompted human writing.',
+    'band.none.note': 'Under 40 words. The signals are shown for transparency, but no verdict is offered.',
+    'band.disagree.note': 'The measurements and the model judge are {v} points apart. Read both, and trust neither.',
+
+    'conf.none': 'none', 'conf.low': 'low', 'conf.lowmod': 'low to moderate', 'conf.moderate': 'moderate',
+    'conf.none.note': 'Under 40 words: no percentage printed.',
+    'conf.low.note': 'Little text, or few signals applied: a first look only.',
+    'conf.lowmod.note': 'Short input: one unusual paragraph can move the number.',
+    'conf.moderate.note': 'Enough text and enough signals for the index to be stable. Not validated.',
+
+    'bl.localOnly': '<b>Local engine: {v}%.</b> Driven by {top}.',
+    'bl.localAndModel': '<b>Local engine: {v}%.</b> Driven by {top}.',
+    'bl.stock': 'It matched {n} stock phrase(s): {list}.',
+    'bl.burst': 'Sentences average {avg} words with a spread of {sd}, burstiness {b}.',
+    'bl.model': '<b>Model judge: {v}%.</b> {note}',
+    'bl.modelFailed': '<b>Model judge did not answer</b>, so the number above rests on the local measurements only.',
+    'bl.disagree': 'The two disagree by {v} points, which is the honest outcome here: the text is genuinely ambiguous.',
+    'bl.close': 'Read it as a question to ask, not a conclusion to announce.',
+    'bl.tooShort': 'Only {n} words. Too little to measure, so no percentage is offered.',
+
+    'sig.burst.name': 'Sentence-length variation (burstiness)',
+    'sig.burst.measure': 'B = (sigma - mu) / (sigma + mu) over sentence word counts. Near zero means long and short sentences mixed freely; strongly negative means every sentence is about the same length.',
+    'sig.burst.fail': 'Short texts, lists and technical writing can be uniform with no AI involved.',
+    'sig.uniform.name': 'Sentences sitting at the average length',
+    'sig.uniform.measure': 'Share of sentences within 25% of the average sentence length. AI drafts cluster; people wander.',
+    'sig.uniform.fail': 'Same as above: uniform structure is a style, not a signature.',
+    'sig.stock.name': 'Stock AI phrasing',
+    'sig.stock.measure': 'Weighted count of phrases from a fixed list of 110 that are rare in edited human prose and common in assistant output, per 1,000 words.',
+    'sig.stock.fail': 'The list is English-only, and business or academic boilerplate can hit several entries honestly.',
+    'sig.rep4.name': 'Repeated four-word sequences',
+    'sig.rep4.measure': 'How often the same four-word run appears again. Reused frames and parallel constructions raise it.',
+    'sig.rep4.fail': 'Topical, legal and technical text repeats phrases for good reasons.',
+    'sig.openers.name': 'Repeated sentence openers',
+    'sig.openers.measure': 'Share of sentences that open with the same two words as an earlier sentence. Structural frames such as "Furthermore" or "In addition" show up here.',
+    'sig.openers.fail': 'Short paragraphs and lists repeat openers naturally.',
+    'sig.punct.name': 'Punctuation and formatting habits',
+    'sig.punct.measure': 'Markdown markup left in plain text, evenly sized bullet lists, dense dashes and semicolons, typographic quotes. The weakest signal here, and weighted accordingly.',
+    'sig.punct.fail': 'Editors, typesetters and careful human writers do all of this on purpose.',
+    'sig.mattr.name': 'Vocabulary spread',
+    'sig.mattr.measure': 'Moving-average type-token ratio over 50-word windows: how quickly new words stop appearing. Direction is weak, which is why the weight is small.',
+    'sig.mattr.fail': 'Register dominates this: a lab report and a poem both look odd here for honest reasons.',
+    'sig.baseline.name': 'Position against the reference set',
+    'sig.baseline.measure': 'Where the two most stable measurements (burstiness and average sentence length) fall between the human reference samples and the AI reference samples carried in this page.',
+    'sig.baseline.fail': 'The reference set is tiny, six samples per class. Treat it as a sanity check.',
+
+    'd.sentences': 'sentences', 'd.mean': 'mean length', 'd.sd': 'std dev', 'd.within': 'within +/-25% of mean',
+    'd.longest': 'longest', 'd.shortest': 'shortest', 'd.matches': 'matches', 'd.density': 'weighted density',
+    'd.found': 'found', 'd.rep4': 'repeated 4-grams', 'd.rate': 'rate', 'd.examples': 'examples', 'd.rep3': 'repeated 3-grams',
+    'd.distinct': 'distinct openers', 'd.repeats': 'repeats', 'd.most': 'most repeated', 'd.findings': 'findings',
+    'd.dashes': 'dashes', 'd.semis': 'semicolons', 'd.listitems': 'list items', 'd.mattr': 'MATTR-50',
+    'd.unique': 'unique words', 'd.once': 'used once', 'd.burst': 'burstiness', 'd.avg': 'avg sentence', 'd.refsize': 'reference size',
+    'd.words': 'words', 'd.which': 'which',
+
+    'ev.c2pa': 'C2PA / JUMBF provenance container present in the file. This is a signed manifest: the strongest evidence this tool can report.',
+    'ev.params': 'Generation parameters found in the metadata: {list}. Diffusion tools write these; cameras do not.',
+    'ev.promptQuote': ' The prompt recorded in the file reads "{q}".',
+    'ev.gensig': 'Generator signature in the file: {list}.',
+    'ev.camera': 'Camera capture metadata present from a recognised camera maker ({maker}): {fields}. It can be copied or forged, but it is not something a generator normally writes.',
+    'ev.unknownMaker': 'A device maker is recorded ("{maker}") but it is not a camera brand this tool recognises. Treat that field as unverified.',
+    'ev.editor': 'Editor signature found: {list}. Evidence of editing, not of generation.',
+    'ev.messenger': 'Messaging app signature: {list}. Re-encoded files lose their metadata.',
+    'ev.size': 'Dimensions {w}x{h} match a common output size: {what}. Weak on its own; crops and resizes land on these too.',
+    'ev.nometa': 'No descriptive metadata at all. The file carries no EXIF, no text chunks and no provenance record, so the question cannot be answered from this copy.',
+    'ev.pngstripped': 'The PNG holds only image data chunks (IHDR, IDAT, IEND). That is what a file looks like after a stripping tool or a screenshot, whatever its origin.',
+    'ev.jpegnoexif': 'No EXIF block in this JPEG. Phones and cameras normally write one, and so do several generators, so its absence says nothing either way.',
+
+    'v.gen.title': 'Signed provenance, AI generation declared',
+    'v.gen.body': 'The file carries a Content Credentials manifest, and the manifest or its metadata names an AI generator. This is a declaration made by the producing tool, and it is the closest thing to a receipt an image can carry.',
+    'v.genmeta.title': 'Generator metadata found',
+    'v.genmeta.body': 'The file carries a signature or parameters left by an AI image tool. Metadata can be edited, but a prompt or a diffusion parameter block is rarely written by accident.',
+    'v.c2pa.title': 'Signed provenance found',
+    'v.c2pa.body': 'A Content Credentials manifest is present, which records who handled the file and with which tools. Read the fields below to see whether generation is declared. Presence alone proves the file was handled by a C2PA-aware tool, not that it is synthetic.',
+    'v.cam.title': 'Camera capture metadata present',
+    'v.cam.body': 'The EXIF block names a camera, a lens or exposure settings. That is evidence the file came out of a camera pipeline, though EXIF can be copied between files and says nothing about later edits.',
+    'v.edit.title': 'Edited, generation not declared',
+    'v.edit.body': 'An image editor left its name in the file and no generator did. That fits a photo that was edited, and it also fits a generated image that was opened and re-saved.',
+    'v.none.title': 'No provenance data found',
+    'v.none.body': 'Nothing in this file says where it came from: no Content Credentials, no generator signature, no camera metadata. From the bytes alone this copy cannot be judged. That is a limit of the file, not a verdict on the image.',
+
+    'footer.p': '<b>Signal</b> measures writing patterns and file metadata. It does not identify authorship, and its output is not proof of anything. Treat every result as one signal among several, and give the person a chance to respond before drawing a conclusion.',
+    'footer.p2': 'The measurements run on this device. The only outbound request is the optional model judge, which sends the pasted text to the public endpoint named on the result screen. Switch it off and nothing leaves the browser.',
+    'title': 'Signal: AI content evidence report'
+  },
+  ar: {
+    dir: 'rtl',
+    'method.eyebrow': 'المنهجية',
+    'method.h1': 'الحساب كله، مكشوفًا.',
+    'method.p': 'الأوزان، والمعادلات، والعينات المرجعية، وحدود كل إشارة. كل ما يحتاجه القارئ ليتحقق من الرقم بدل أن يثق به.',
+    'method.h.index': 'كيف يُبنى المؤشر',
+    'method.index.p': 'مؤشر النص متوسط مرجَّح لثماني إشارات قابلة للقياس. كل إشارة تُقيَّم من ٠ (طبيعي بشريًا) إلى ١ (طبيعي آليًا)، ثم تُضرب في وزنها. مجموع الأوزان ١، فالنتيجة هي نصيب الأدلة المتاحة المتجهة في اتجاه واحد، وليست احتمالًا.',
+    'method.index.p2': 'إذا تعذّر حساب إشارة على المدخل (قائمة العبارات الإنجليزية فقط، مثلًا) تسقط ويُعاد توزيع وزنها. شاشة النتيجة تطبع وزن كل إشارة ومساهمتها، فيمكن إعادة الحساب باليد.',
+    'method.h.signals': 'الإشارات والأوزان وحدود الفشل',
+    'method.th.signal': 'الإشارة', 'method.th.weight': 'الوزن', 'method.th.measures': 'ما تقيسه', 'method.th.fails': 'أين تفشل',
+    'method.h.baseline': 'المرجع القياسي',
+    'method.baseline.p': 'مواضع الإشارات مثبَّتة على مجموعة مرجعية صغيرة مضمّنة في الصفحة: ست عينات بشرية وست آلية. الجدول ينتجه نفس الكود الذي يقيّم نصك. ست عينات لكل فئة تُظهر الاتجاه، ولا تكفي لأي ادعاء بدقة.',
+    'method.th.sample': 'العينة', 'method.th.class': 'الفئة', 'method.th.words': 'الكلمات', 'method.th.burst': 'التفاوت', 'method.th.stock': 'عبارات/١٠٠٠', 'method.th.rep': 'تكرار رباعي',
+    'method.h.phrases': 'قائمة العبارات الجاهزة',
+    'method.phrases.p': 'تُطابَق حرفيًا دون حساسية لحالة الأحرف، وتُحسب مرة لكل ظهور ثم تُنسب إلى ١٠٠٠ كلمة. العبارات المعلّمة بـ ٢ نادرة في الكتابة البشرية المحرَّرة وشائعة في مخرجات المساعدات؛ والمعلّمة بـ ١ تظهر أيضًا في الكتابة الرسمية العادية.',
+    'method.h.confidence': 'درجة الثقة',
+    'method.confidence.p': 'التقرير يسمّي ثقته من حقيقتين فقط: عدد الكلمات، وعدد الإشارات القابلة للحساب. تحت ١٢٠ كلمة يقول منخفضة. ولا يقول مرتفعة أبدًا، لأن أي عتبة على هذا المؤشر لم تُعايَر على مدونة موسومة.',
+    'method.h.qa': 'كيف تجيب عن سؤال «من أين تعرف؟»',
+    'method.qa1.b': 'لو سأل أحدهم كيف تعرف الأداة',
+    'method.qa1.p': 'هي لا تعرف، بل تقيس. على هذا النص قاست تفاوت أطوال الجمل، وتكرار متسلسلات الكلمات، وقائمة ثابتة من العبارات الجاهزة، وعادات الترقيم، وتنوع المفردات، وموقع هذه الأرقام مقابل مجموعة مرجعية. كل واحدة مطبوعة على شاشة النتيجة بوزنها وحدود فشلها. والنسبة هي حصيلة هذه القياسات. سبب للنظر عن قرب، وليست نتيجة.',
+    'method.qa2.b': 'ما الذي يجعل هذا التقرير مخطئًا',
+    'method.qa2.p': 'الكتابة البشرية الرسمية أو المترجمة أو المبنية على قالب أو المصقولة بأداة نحوية تنزلق نحو الجانب الآلي في كل إشارة. والكتابة الآلية التي أُعيدت كتابتها يدويًا أو اختُصرت أو كُتبت بأسلوب عامي تنزلق نحو الجانب البشري. ولا خطأ من الاثنين مرئي من الداخل، ولهذا تحديدًا لا يُقدَّم المؤشر كدليل.',
+    'method.qa3.b': 'ما الذي استُبعد بقصد',
+    'method.qa3.p': 'لا مصنِّف مدرَّب، ولا نموذج لغوي، ولا واجهة سحابية، ولا تتبّع. النموذج كان سيرفع الدقة على مقياس قياسي مقابل إخفاء الاستدلال، والاستدلال هو جوهر هذه الأداة.',
+    'method.h.limits': 'حدود معروفة',
+    'method.li1': 'لا يُستخدم أي نموذج في القياس، فلا يوجد رقم دقة منشور يمكن الاقتباس منه.',
+    'method.li2': 'لا طلبات شبكة إلا مراجعة النموذج الاختيارية. الصفحة تعمل بلا اتصال وتستمر في العمل.',
+    'method.li3': 'الإنجليزية هي اللغة الوحيدة التي لها قائمة عبارات. اللغات الأخرى تحصل على الإشارات البنيوية، والتقرير يقول ذلك.',
+    'method.li4': 'النص تحت ١٢٠ كلمة يُعلَّم كغير موثوق؛ وتحت ٤٠ كلمة لا يُطبع رقم.',
+    'method.li5': 'الصور تُحكم من البيانات الوصفية فقط. الملفات المنزوعة البيانات تُوصف بأنها غير قابلة للحكم، ولا يُخمَّن فيها.',
+    'method.li6': 'العلامات المائية في البكسلات مثل SynthID غير مرئية لهذه الأداة ولا لأي أداة تعمل في المتصفح.',
+    'method.li7': 'المجموعة المرجعية صغيرة ومجمَّعة يدويًا. وهي موثقة بالأعلى حتى يمكن استبدالها بمدونة موسومة حقيقية.',
+    'method.version': 'الإصدار ١.١ &middot; ١٥ ديسمبر ٢٠٢٦ &middot; ملف ثابت واحد &middot; بلا اعتماديات &middot; بلا تتبّع',
+    'join.and': ' و',
+    'brand.sub': 'تقرير أدلة على المحتوى المولَّد بالذكاء الاصطناعي',
+    'nav.offline': 'يعمل بلا إنترنت',
+    'tab.text': 'نص', 'tab.image': 'صورة', 'tab.method': 'المنهجية',
+    'lang.label': 'اللغة',
+
+    'hero.text.eyebrow': 'كشف قابل للتفسير',
+    'hero.text.h1': 'الصق النص. شاهد كل إشارة وراء الرقم.',
+    'hero.text.p': 'ثمانية قياسات، لكل قياس وزنه وحدوده المعروفة. <b>لا صندوق أسود ولا سيرفر خاص بالأداة</b>: القياس يجري داخل هذه الصفحة، وتستطيع أن ترى بالضبط متى يُستدعى النموذج للمراجعة.',
+    'feat.burst': 'تفاوت أطوال الجمل', 'feat.uniform': 'تساوي أطوال الجمل', 'feat.stock': 'عبارات جاهزة',
+    'feat.rep': 'تكرار متسلسلات الكلمات', 'feat.openers': 'بدايات الجمل', 'feat.punct': 'عادات الترقيم',
+    'feat.mattr': 'تنوع المفردات', 'feat.base': 'المرجع القياسي',
+
+    'input.title': 'المدخل', 'input.hint': 'مقال، فقرة، منشور، تعليق',
+    'input.ph': 'الصق النص أو اكتبه هنا. لا يخرج من جهازك إلا إذا شغّلت مراجعة النموذج.',
+    'btn.run': 'ابدأ التحليل', 'btn.load': 'تحميل ملف نصي', 'btn.sampleAI': 'نموذج AI',
+    'btn.sampleHuman': 'نموذج بشري', 'btn.clear': 'مسح',
+    'input.note': 'أقل من ١٢٠ كلمة: التقرير يعلن أن نتيجته غير موثوقة. أقل من ٤٠ كلمة: لا يُطبع أي رقم.',
+
+    'res.cap': 'مؤشر الأنماط',
+    'chip.words': '{n} كلمة',
+    'chip.conf': 'الثقة: {v}',
+    'chip.local': 'المحرك المحلي {v}%',
+    'chip.model': 'مراجعة النموذج {v}%',
+    'chip.modelAsking': 'مراجعة النموذج: جارٍ السؤال...',
+    'chip.modelUnavailable': 'مراجعة النموذج غير متاحة',
+    'chip.modelOff': 'مراجعة النموذج متوقفة',
+    'chip.disagree': 'الإشارات متعارضة',
+
+    'stats.sentences': 'جمل', 'stats.avg': 'كلمة / جملة', 'stats.burst': 'التفاوت',
+    'stats.stock': 'عبارات جاهزة', 'stats.rep': 'تكرار رباعي', 'stats.paras': 'فقرات',
+
+    'signals.title': 'إشارة بإشارة', 'signals.hint': 'اضغط على أي سطر لترى القياس وحدوده',
+    'sig.measured': 'القياس', 'sig.score': 'درجة الإشارة', 'sig.weight': 'الوزن',
+    'sig.contribution': 'المساهمة', 'sig.reference': 'المرجع', 'sig.fails': 'أين تفشل:',
+    'sig.notApplied': 'لم تُطبَّق', 'sig.points': '{v} نقطة', 'sig.towardAI': '{v} / ١٠٠ نحو الذكاء الاصطناعي',
+    'sig.weightOf': '{v}% من المؤشر', 'sig.contributionOf': '{v} نقطة من الرقم النهائي',
+
+    'evidence.title': 'الأدلة داخل النص', 'evidence.hint': 'العبارات الجاهزة محددة في مكانها',
+    'evidence.found': 'ظهرت {n} عبارة من القائمة. العلامات الأغمق هي الأكثر دلالة على التوليد.',
+    'evidence.none': 'لا تظهر أي عبارة من القائمة. هذه إشارة واحدة فقط، وليست شهادة براءة.',
+    'evidence.injection': 'النص يحتوي أيضًا على صياغة موجَّهة لقارئ آلي، محددة بالأحمر. هذا تحذير عن النية، لا عن الكاتب.',
+
+    'caveat.title': 'إشارة، وليست دليلًا على سوء سلوك.',
+    'caveat.body': 'المؤشر يقيس أنماطًا ينتجها الذكاء الاصطناعي أكثر من البشر. الكتابة البشرية الرسمية، والنصوص المترجمة، وكتابة غير الناطقين بالإنجليزية، تقع كثيرًا في النطاق نفسه، والنص المولَّد بعد تعديله يدويًا يخرج منه. الرقم العالي سبب لطرح سؤال، وليس نتيجة.',
+    'btn.copy': 'انسخ الملخص', 'btn.copied': 'تم النسخ', 'btn.print': 'طباعة / حفظ PDF', 'btn.method': 'المنهجية كاملة',
+
+    'img.eyebrow': 'فحص المصدر',
+    'img.h1': 'اقرأ ما يقوله الملف عن نفسه.',
+    'img.p': 'سجلات المصدر، وتوقيعات المولّدات، وبيانات الكاميرا، وبنية الملف. <b>وعندما تكون البيانات محذوفة، يقول ذلك صراحة</b> بدل أن يخمّن من البكسلات.',
+    'img.feat.a': 'بيانات EXIF والكاميرا', 'img.feat.b': 'C2PA / بيانات الاعتماد', 'img.feat.c': 'نصوص PNG المضمّنة',
+    'img.feat.d': 'XMP و IPTC', 'img.feat.e': 'توقيعات المولّدات', 'img.feat.f': 'الأبعاد والضغط',
+    'img.input.title': 'المدخل', 'img.input.hint': 'JPEG, PNG, WebP, HEIC, AVIF',
+    'img.drop.title': 'اختر صورة، أو أفلتها هنا', 'img.drop.sub': 'تُقرأ بايتات الملف فقط، على هذا الجهاز.',
+    'img.meta.title': 'البيانات الموجودة', 'img.meta.hint': 'كل حقل تمت قراءته من الملف',
+    'img.facts.title': 'حقائق الملف', 'img.facts.hint': 'الحاوية، الأبعاد، الترميز',
+    'img.caveat.title': 'ما لا يستطيع هذا الفحص قوله.',
+    'img.caveat.body': 'لا يرى العلامات المائية داخل البكسلات مثل SynthID. ولا يستطيع الحكم على ملف منزوع البيانات: لقطات الشاشة وواتساب وإنستجرام ومعظم تطبيقات المراسلة تحذف البيانات، فتصبح الصورة الحقيقية وصورة AI متطابقتين بعد ذلك. والبيانات نفسها قابلة للتزوير أو الاستعادة. عبارة «لا توجد بيانات مصدر» تعني ذلك فقط، ولا شيء أكثر.',
+    'img.reading.title': 'جارٍ قراءة الملف...', 'img.reading.body': 'تحليل {name} ({kb} كيلوبايت) على هذا الجهاز.',
+    'img.readfail.title': 'لم نستطع قراءة الملف', 'img.readfail.body': 'المتصفح رفض قراءة هذا الملف ({err}). جرّب اختياره مرة أخرى.',
+    'img.analysefail.title': 'لم نستطع تحليل الملف', 'img.analysefail.body': 'حدث خطأ أثناء قراءة الملف: {err}. ولم يُخمَّن أي شيء بدلًا منه.',
+    'img.facts.file': 'الملف', 'img.facts.format': 'الصيغة', 'img.facts.size': 'الحجم', 'img.facts.dims': 'الأبعاد',
+    'img.facts.bpp': 'بت لكل بكسل', 'img.facts.sizeMatch': 'مطابقة مقاس شائع', 'img.facts.camera': 'حقول الكاميرا',
+    'img.facts.sigs': 'التوقيعات', 'img.facts.parts': 'أجزاء الحاوية', 'img.facts.none': 'لا يوجد', 'img.facts.na': 'لم تُقرأ',
+    'ev.strong': 'قوي', 'ev.moderate': 'متوسط', 'ev.weak': 'ضعيف', 'ev.none': 'لا شيء',
+
+    'model.title': 'مراجعة النموذج', 'model.hint': '{label} &middot; يرسل النص إلى {host}',
+    'model.notAsked': 'لم يُسأل بعد.', 'model.ask': 'اسأل النموذج', 'model.retry': 'أعد المحاولة',
+    'model.running': 'جارٍ سؤال النموذج عن رأي ثانٍ. عادةً يستغرق ثوانٍ.',
+    'model.estimate': 'تقدير النموذج', 'model.confidence': 'ثقة النموذج: {v}',
+    'model.wouldChange': 'ما قد يغيّر حكمه',
+    'model.weightNote': 'هذا تقدير النموذج نفسه، وليس احتمالًا معايَرًا، ويمكن خداعه بنص مكتوب لإرضائه. وزنه {w} من الرقم المدمج.',
+    'model.off': 'متوقفة. تُستخدم القياسات المحلية وحدها.', 'model.off.btn': 'تشغيل مراجعة النموذج',
+    'model.settings.summary': 'استخدم مزوّد نموذج خاص بك',
+    'model.settings.p': 'أي نقطة وصول متوافقة مع OpenAI تعمل (Groq، Gemini، OpenAI، أو سيرفر محلي). المفتاح يُحفظ في هذا المتصفح فقط، ولا يدخل الصفحة ولا المستودع.',
+    'model.save': 'حفظ', 'model.remove': 'إزالة',
+    'model.ep.ph': 'https://api.example.com/v1/chat/completions', 'model.model.ph': 'اسم الموديل', 'model.key.ph': 'مفتاح API (اختياري)',
+    'model.badSettings': 'نحتاج رابط نقطة الوصول واسم الموديل معًا.',
+    'model.unreadable': 'ردّ النموذج بصيغة لم تفهمها الصفحة. الرد الخام معروض بالأسفل.',
+    'model.localStands': 'القياسات المحلية بالأعلى قائمة بذاتها. ولم يُختلق شيء لملء الفراغ.',
+    'model.rateLimited': 'النموذج العام المجاني يسمح برد واحد كل ٤٥ ثانية. أعد المحاولة بعد {v}.',
+    'model.aliasDown': 'نقطة الوصول العامة المجانية ترفض حاليًا اسم الموديل الخاص بها على هذه الشبكة، على مساريها الاثنين. هذا عطل عندهم وليس مشكلة في النص. القياسات المحلية بالأعلى قائمة بذاتها، ويمكنك توجيه المراجعة إلى مزوّدك الخاص من الأسفل.',
+    'model.timeout': 'النموذج لم يجب خلال {v} ثانية.',
+    'model.cooldown': 'الفتحة المجانية القادمة بعد <b>{v}</b> ثانية.',
+
+    'band.strong': 'إشارات قوية على أنماط آلية', 'band.ai': 'مائل إلى الذكاء الاصطناعي', 'band.mid': 'غير حاسم',
+    'band.human': 'مائل إلى الكتابة البشرية', 'band.strongHuman': 'إشارات قوية على كتابة بشرية',
+    'band.none': 'النص غير كافٍ', 'band.disagree': 'الإشارات متعارضة',
+    'band.strong.note': 'معظم القياسات ومراجعة النموذج تقع في الجانب الآلي.',
+    'band.ai.note': 'عدة إشارات تشير إلى صياغة آلية، ولا واحدة منها تحسم وحدها.',
+    'band.mid.note': 'الأدلة لا تفصل النص في أي اتجاه.',
+    'band.human.note': 'معظم الإشارات أقرب إلى العينات البشرية المرجعية.',
+    'band.strongHuman.note': 'البنية والصياغة تشبه كتابة بشرية غير موجَّهة.',
+    'band.none.note': 'أقل من ٤٠ كلمة. الإشارات معروضة للشفافية، لكن لا حكم.',
+    'band.disagree.note': 'القياسات ومراجعة النموذج يفترقان بـ {v} نقطة. اقرأ الاثنين، ولا تثق بأحدهما وحده.',
+
+    'conf.none': 'منعدمة', 'conf.low': 'منخفضة', 'conf.lowmod': 'منخفضة إلى متوسطة', 'conf.moderate': 'متوسطة',
+    'conf.none.note': 'أقل من ٤٠ كلمة: لا يُطبع رقم.',
+    'conf.low.note': 'نص قليل أو إشارات قليلة: نظرة أولى فقط.',
+    'conf.lowmod.note': 'نص قصير: فقرة واحدة غير معتادة قد تحرّك الرقم.',
+    'conf.moderate.note': 'نص كافٍ وإشارات كافية ليستقر المؤشر. لكنه غير معايَر.',
+
+    'bl.localOnly': '<b>المحرك المحلي: {v}%.</b> يقوده {top}.',
+    'bl.localAndModel': '<b>المحرك المحلي: {v}%.</b> يقوده {top}.',
+    'bl.stock': 'طابق {n} عبارة جاهزة: {list}.',
+    'bl.burst': 'متوسط الجملة {avg} كلمة، والانحراف {sd}، والتفاوت {b}.',
+    'bl.model': '<b>مراجعة النموذج: {v}%.</b> {note}',
+    'bl.modelFailed': '<b>النموذج لم يجب</b>، فالرقم بالأعلى قائم على القياسات المحلية وحدها.',
+    'bl.disagree': 'الاثنان يفترقان بـ {v} نقطة، وهذه هي النتيجة الصادقة: النص غامض فعلًا.',
+    'bl.close': 'اقرأه كسؤال يُطرح، لا كحكم يُعلن.',
+    'bl.tooShort': '{n} كلمة فقط. أقل من أن يُقاس، فلا يُعرض رقم.',
+
+    'sig.burst.name': 'تفاوت أطوال الجمل',
+    'sig.burst.measure': 'المؤشر B = (الانحراف − المتوسط) ÷ (الانحراف + المتوسط) على أطوال الجمل بالكلمات. قريب من الصفر يعني جملًا طويلة وقصيرة مختلطة بحرية؛ والسالب القوي يعني أن كل الجمل بنفس الطول تقريبًا.',
+    'sig.burst.fail': 'النصوص القصيرة والقوائم والكتابة التقنية قد تكون متساوية دون أي تدخل آلي.',
+    'sig.uniform.name': 'الجمل الواقعة عند الطول المتوسط',
+    'sig.uniform.measure': 'نسبة الجمل التي تبعد ±٢٥٪ عن متوسط طول الجملة. المسودات الآلية تتكتل، والبشر يتنقلون.',
+    'sig.uniform.fail': 'كما سبق: التساوي أسلوب، وليس بصمة.',
+    'sig.stock.name': 'عبارات جاهزة شائعة في المخرجات الآلية',
+    'sig.stock.measure': 'عدّ مرجَّح لعبارات من قائمة ثابتة (١١٠ عبارة) نادرة في الكتابة البشرية المحرَّرة وشائعة في مخرجات المساعدات، لكل ١٠٠٠ كلمة.',
+    'sig.stock.fail': 'القائمة بالإنجليزية فقط، والصياغات الإدارية أو الأكاديمية الجاهزة قد تصيب عدة بنود ببراءة.',
+    'sig.rep4.name': 'تكرار متسلسلات من أربع كلمات',
+    'sig.rep4.measure': 'كم مرة يتكرر نفس التسلسل الرباعي. القوالب المعاد استخدامها والتراكيب المتوازية ترفعه.',
+    'sig.rep4.fail': 'النصوص الموضوعية والقانونية والتقنية تكرر عباراتها لأسباب مشروعة.',
+    'sig.openers.name': 'بدايات الجمل المتكررة',
+    'sig.openers.measure': 'نسبة الجمل التي تبدأ بنفس الكلمتين الأوليين لجملة سابقة. القوالب البنيوية مثل «Furthermore» و«In addition» تظهر هنا.',
+    'sig.openers.fail': 'الفقرات القصيرة والقوائم تكرر البدايات بشكل طبيعي.',
+    'sig.punct.name': 'عادات الترقيم والتنسيق',
+    'sig.punct.measure': 'علامات Markdown باقية في نص عادي، قوائم متساوية الطول، شرطات وفواصل منقوطة كثيفة، وعلامات تنصيص مطبعية. أضعف إشارة هنا، ووزنها يعكس ذلك.',
+    'sig.punct.fail': 'المحررون والمدققون والكتّاب الدقيقون يفعلون كل هذا بقصد.',
+    'sig.mattr.name': 'تنوع المفردات',
+    'sig.mattr.measure': 'نسبة الكلمات الجديدة في نوافذ من ٥٠ كلمة: كم يسرع النص في استهلاك مفرداته. الاتجاه ضعيف، ولهذا الوزن صغير.',
+    'sig.mattr.fail': 'المستوى اللغوي يحكم هنا: تقرير معملي وقصيدة يبدوان شاذين لأسباب شريفة.',
+    'sig.baseline.name': 'الموقع مقابل المرجع القياسي',
+    'sig.baseline.measure': 'أين يقع أكثر قياسين ثباتًا (التفاوت ومتوسط طول الجملة) بين العينات البشرية والعينات الآلية المضمّنة في هذه الصفحة.',
+    'sig.baseline.fail': 'المرجع صغير جدًا، ست عينات لكل فئة. اعتبره فحصًا للاتجاه فقط.',
+
+    'd.sentences': 'الجمل', 'd.mean': 'المتوسط', 'd.sd': 'الانحراف', 'd.within': 'داخل ±٢٥٪ من المتوسط',
+    'd.longest': 'الأطول', 'd.shortest': 'الأقصر', 'd.matches': 'المطابقات', 'd.density': 'الكثافة المرجَّحة',
+    'd.found': 'الموجود', 'd.rep4': 'تكرار رباعي', 'd.rate': 'المعدل', 'd.examples': 'أمثلة', 'd.rep3': 'تكرار ثلاثي',
+    'd.distinct': 'بدايات مختلفة', 'd.repeats': 'تكرارات', 'd.most': 'الأكثر تكرارًا', 'd.findings': 'الملاحظات',
+    'd.dashes': 'الشرطات', 'd.semis': 'الفواصل المنقوطة', 'd.listitems': 'عناصر القوائم', 'd.mattr': 'MATTR-50',
+    'd.unique': 'كلمات فريدة', 'd.once': 'ظهرت مرة', 'd.burst': 'التفاوت', 'd.avg': 'متوسط الجملة', 'd.refsize': 'حجم المرجع',
+    'd.words': 'كلمة', 'd.which': 'وهي',
+
+    'ev.c2pa': 'حاوية مصدر C2PA / JUMBF موجودة في الملف. هذا بيان موقَّع: أقوى دليل تستطيع الأداة تقديمه.',
+    'ev.params': 'بارامترات توليد موجودة في البيانات: {list}. أدوات الانتشار تكتبها، والكاميرات لا تكتبها.',
+    'ev.promptQuote': ' والنص المكتوب داخل الملف يقول: «{q}».',
+    'ev.gensig': 'توقيع مولّد داخل الملف: {list}.',
+    'ev.camera': 'بيانات التقاط من صانع كاميرا معروف ({maker}): {fields}. قابلة للنسخ والتزوير، لكن المولّدات لا تكتبها عادة.',
+    'ev.unknownMaker': 'مسجَّل صانع جهاز («{maker}») لكنه ليس علامة كاميرا تعرفها الأداة. اعتبر هذا الحقل غير موثّق.',
+    'ev.editor': 'توقيع محرر صور: {list}. دليل على التعديل، لا على التوليد.',
+    'ev.messenger': 'توقيع تطبيق مراسلة: {list}. الملفات المعاد ترميزها تفقد بياناتها.',
+    'ev.size': 'الأبعاد {w}×{h} تطابق مقاس خرج شائعًا: {what}. إشارة ضعيفة وحدها؛ القص وإعادة التحجيم يقعان عليها أيضًا.',
+    'ev.nometa': 'لا توجد أي بيانات وصفية. الملف بلا EXIF وبلا نصوص مضمّنة وبلا سجل مصدر، فالسؤال لا يُجاب من هذه النسخة.',
+    'ev.pngstripped': 'ملف PNG يحتوي على أجزاء الصورة فقط (IHDR, IDAT, IEND). هكذا يبدو الملف بعد أداة نزع بيانات أو لقطة شاشة، أيًا كان أصله.',
+    'ev.jpegnoexif': 'لا يوجد EXIF في هذا الملف. الهواتف والكاميرات تكتبه عادة، وكذلك بعض المولّدات، فغيابه لا يعني شيئًا في أي اتجاه.',
+
+    'v.gen.title': 'بيان مصدر موقَّع يعلن التوليد الآلي',
+    'v.gen.body': 'الملف يحمل بيان Content Credentials، والبيان أو بياناته تسمّي مولّدًا آليًا. هذا إقرار من الأداة المنتجة، وهو أقرب شيء إلى إيصال تحمله الصورة.',
+    'v.genmeta.title': 'بيانات مولّد آلي موجودة',
+    'v.genmeta.body': 'الملف يحمل توقيعًا أو بارامترات تركها أداة صور آلية. البيانات قابلة للتعديل، لكن نص الطلب أو كتلة بارامترات الانتشار لا تُكتب بالخطأ عادة.',
+    'v.c2pa.title': 'بيان مصدر موقَّع موجود',
+    'v.c2pa.body': 'يوجد بيان Content Credentials يسجّل من تعامل مع الملف وبأي أدوات. اقرأ الحقول بالأسفل لتعرف هل أُعلن التوليد. وجود البيان وحده يثبت أن أداة تدعم C2PA تعاملت مع الملف، لا أن الصورة مولَّدة.',
+    'v.cam.title': 'بيانات التقاط كاميرا موجودة',
+    'v.cam.body': 'حقول EXIF تذكر كاميرا أو عدسة أو إعدادات تعريض. هذا دليل على أن الملف خرج من مسار كاميرا، مع أن EXIF يمكن نسخه بين الملفات ولا يقول شيئًا عن التعديل اللاحق.',
+    'v.edit.title': 'معدَّل، دون إعلان توليد',
+    'v.edit.body': 'محرر صور ترك اسمه، ولم يترك أي مولّد. هذا يناسب صورة حقيقية عُدِّلت، ويناسب أيضًا صورة مولَّدة فُتحت وأُعيد حفظها.',
+    'v.none.title': 'لا توجد بيانات مصدر',
+    'v.none.body': 'لا شيء في هذا الملف يقول من أين جاء: لا Content Credentials، ولا توقيع مولّد، ولا بيانات كاميرا. من البايتات وحدها لا يمكن الحكم على هذه النسخة. هذا حد الملف، وليس حكمًا على الصورة.',
+
+    'footer.p': '<b>Signal</b> يقيس أنماط الكتابة وبيانات الملفات. لا يحدد هوية الكاتب، ومخرجاته ليست دليلًا على شيء. اعتبر كل نتيجة إشارة من عدة إشارات، وامنح الشخص فرصة للرد قبل أي استنتاج.',
+    'footer.p2': 'القياسات تجري على هذا الجهاز. الطلب الخارجي الوحيد هو مراجعة النموذج الاختيارية، وهي ترسل النص الملصوق إلى نقطة الوصول المذكورة على شاشة النتيجة. أوقفها فلا يخرج شيء من المتصفح.',
+    'title': 'Signal: تقرير أدلة على المحتوى المولَّد'
+  }
+};
+
+var LANG = 'en';
+try { var savedLang = localStorage.getItem('signal.lang'); if (savedLang && I18N[savedLang]) LANG = savedLang; } catch (e) {}
+
+function t(key, vars) {
+  var dict = I18N[LANG] || I18N.en;
+  var s = dict[key];
+  if (s === undefined) s = I18N.en[key];
+  if (s === undefined) return key;
+  if (vars) {
+    Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
+  }
+  return s;
+}
 </script>
 <script>
 /* =========================================================================
@@ -1435,7 +1878,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
   var esc = function (s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   };
-  var state = { local: null, model: null, combined: null, text: '', modelStatus: 'idle', lastErr: '', cooldownUntil: 0 };
+  var state = { local: null, model: null, combined: null, text: '', modelStatus: 'idle', lastErr: '', cooldownUntil: 0, imgRep: null, imgName: '' };
 
   /* ---------------- tabs ---------------- */
   function showTab(name) {
@@ -1490,6 +1933,34 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
   /* ---------------- render text result ---------------- */
   function toneFor(v) { return v >= 60 ? 'bad' : (v >= 40 ? 'mid' : 'ok'); }
 
+  function confLabel(c) {
+    if (c === 'moderate') return t('conf.moderate');
+    if (c === 'low to moderate') return t('conf.lowmod');
+    if (c === 'none') return t('conf.none');
+    return t('conf.low');
+  }
+  function sigName(s) { return t('sig.' + s.id + '.name'); }
+  function sigMeasure(s) { return t('sig.' + s.id + '.measure'); }
+  function sigFail(s) { return t('sig.' + s.id + '.fail'); }
+  var DLABEL = {
+    'sentences': 'd.sentences', 'mean length': 'd.mean', 'mean': 'd.mean', 'std dev': 'd.sd',
+    'within +/-25% of mean': 'd.within', 'longest': 'd.longest', 'shortest': 'd.shortest',
+    'matches': 'd.matches', 'weighted density': 'd.density', 'found': 'd.found',
+    'repeated 4-grams': 'd.rep4', 'rate': 'd.rate', 'examples': 'd.examples', 'repeated 3-grams': 'd.rep3',
+    'distinct openers': 'd.distinct', 'repeats': 'd.repeats', 'most repeated': 'd.most', 'findings': 'd.findings',
+    'dashes': 'd.dashes', 'semicolons': 'd.semis', 'list items': 'd.listitems', 'MATTR-50': 'd.mattr',
+    'unique words': 'd.unique', 'used once': 'd.once', 'burstiness': 'd.burst', 'avg sentence': 'd.avg',
+    'reference size': 'd.refsize'
+  };
+  function dl(label) { var k = DLABEL[label]; return k ? t(k) : label; }
+  function fmtVal(v) {
+    var out = String(v);
+    if (LANG === 'ar') {
+      out = out.replace(/ \/1k words/g, ' /1000 ' + t('d.words')).replace(/ words/g, ' ' + t('d.words'));
+    }
+    return out;
+  }
+
   function renderResult() {
     var L = state.local, M = state.model, C = state.combined;
     if (!L) return;
@@ -1497,57 +1968,56 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 
     animateScore(Math.round(C.value), C.tone);
 
-    $('#bandLabel').textContent = C.band;
+    $('#bandLabel').textContent = t(C.bandKey);
     $('#bandSub').textContent = C.bandNote;
 
     var chips = [];
-    chips.push('<span class="chip plain">' + L.words + ' words</span>');
-    chips.push('<span class="chip ' + (L.confidence === 'moderate' ? 'ok' : (L.confidence === 'low' ? 'warn' : 'warn')) + '">Confidence: ' + L.confidence + '</span>');
-    chips.push('<span class="chip plain">Local engine ' + Math.round(L.index) + '%</span>');
-    if (M && M.ok) chips.push('<span class="chip plain">Model judge ' + M.ai_likelihood + '%</span>');
-    else if (state.modelStatus === 'running') chips.push('<span class="chip plain">Model judge: asking...</span>');
-    else if (state.modelStatus === 'failed') chips.push('<span class="chip warn">Model judge unavailable</span>');
-    else if (!MODEL.enabled) chips.push('<span class="chip plain">Model judge off</span>');
-    if (C.disagree) chips.push('<span class="chip bad">Signals disagree</span>');
+    chips.push('<span class="chip plain">' + esc(t('chip.words', { n: L.words })) + '</span>');
+    chips.push('<span class="chip ' + (L.confidence === 'moderate' ? 'ok' : 'warn') + '">' + esc(t('chip.conf', { v: confLabel(L.confidence) })) + '</span>');
+    chips.push('<span class="chip plain">' + esc(t('chip.local', { v: Math.round(L.index) })) + '</span>');
+    if (M && M.ok) chips.push('<span class="chip plain">' + esc(t('chip.model', { v: M.ai_likelihood })) + '</span>');
+    else if (state.modelStatus === 'running') chips.push('<span class="chip plain">' + esc(t('chip.modelAsking')) + '</span>');
+    else if (state.modelStatus === 'failed') chips.push('<span class="chip warn">' + esc(t('chip.modelUnavailable')) + '</span>');
+    else if (!MODEL.enabled) chips.push('<span class="chip plain">' + esc(t('chip.modelOff')) + '</span>');
+    if (C.disagree) chips.push('<span class="chip bad">' + esc(t('chip.disagree')) + '</span>');
     $('#resultChips').innerHTML = chips.join('');
 
     $('#bottomLine').innerHTML = C.explanation;
 
     var stats = [
-      [L.sentences, 'sentences'],
-      [L.avgLen.toFixed(1), 'words / sentence'],
-      [L.burst.toFixed(2), 'burstiness'],
-      [L.stock.hits.length, 'stock phrases'],
-      [L.rep.repeats, 'repeated 4-grams'],
-      [L.paragraphs || 1, 'paragraphs']
+      [L.sentences, t('stats.sentences')],
+      [L.avgLen.toFixed(1), t('stats.avg')],
+      [L.burst.toFixed(2), t('stats.burst')],
+      [L.stock.hits.length, t('stats.stock')],
+      [L.rep.repeats, t('stats.rep')],
+      [L.paragraphs || 1, t('stats.paras')]
     ];
-    $('#statsStrip').innerHTML = stats.map(function (s) {
-      return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>';
+    $('#statsStrip').innerHTML = stats.map(function (st) {
+      return '<div class="stat"><b>' + st[0] + '</b><span>' + esc(st[1]) + '</span></div>';
     }).join('');
 
-    /* signals */
-    var rows = L.signals.map(function (s, i) {
-      var cls = !s.applicable ? 'na' : '';
-      var barCls = s.score >= 0.6 ? 'hi' : (s.score <= 0.4 ? 'lo' : '');
-      var dotColor = s.score >= 0.6 ? 'var(--red)' : (s.score <= 0.4 ? 'var(--cyan)' : 'var(--amber)');
-      var pct = Math.round(s.score * 100);
+    var rows = L.signals.map(function (sg) {
+      var cls = !sg.applicable ? 'na' : '';
+      var barCls = sg.score >= 0.6 ? 'hi' : (sg.score <= 0.4 ? 'lo' : '');
+      var dotColor = sg.score >= 0.6 ? 'var(--red)' : (sg.score <= 0.4 ? 'var(--cyan)' : 'var(--amber)');
+      var pct = Math.round(sg.score * 100);
       return '<details class="sig ' + cls + '">' +
         '<summary>' +
-          '<span class="nm"><i class="dot" style="background:' + dotColor + '"></i>' + esc(s.name) + '</span>' +
-          '<span class="vv">' + (s.applicable ? (s.contribution.toFixed(1) + ' pts') : 'not applied') + '</span>' +
+          '<span class="nm"><i class="dot" style="background:' + dotColor + '"></i>' + esc(sigName(sg)) + '</span>' +
+          '<span class="vv">' + (sg.applicable ? esc(t('sig.points', { v: sg.contribution.toFixed(1) })) : esc(t('sig.notApplied'))) + '</span>' +
           '<span class="bar"><i class="' + barCls + '" data-w="' + pct + '"></i></span>' +
         '</summary>' +
         '<div class="sigbody">' +
-          '<p>' + esc(s.measure) + '</p>' +
+          '<p>' + esc(sigMeasure(sg)) + '</p>' +
           '<dl>' +
-            '<dt>measured</dt><dd>' + esc(s.value) + '</dd>' +
-            '<dt>signal score</dt><dd>' + pct + ' / 100 toward AI</dd>' +
-            '<dt>weight</dt><dd>' + Math.round(s.weight * 100) + '% of the index</dd>' +
-            '<dt>contribution</dt><dd>' + (s.contribution || 0).toFixed(1) + ' points of the final number</dd>' +
-            '<dt>reference</dt><dd>' + esc(s.ref) + '</dd>' +
-            s.detail.map(function (d) { return '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>'; }).join('') +
+            '<dt>' + esc(t('sig.measured')) + '</dt><dd>' + esc(fmtVal(sg.value)) + '</dd>' +
+            '<dt>' + esc(t('sig.score')) + '</dt><dd>' + esc(t('sig.towardAI', { v: pct })) + '</dd>' +
+            '<dt>' + esc(t('sig.weight')) + '</dt><dd>' + esc(t('sig.weightOf', { v: Math.round(sg.weight * 100) })) + '</dd>' +
+            '<dt>' + esc(t('sig.contribution')) + '</dt><dd>' + esc(t('sig.contributionOf', { v: (sg.contribution || 0).toFixed(1) })) + '</dd>' +
+            '<dt>' + esc(t('sig.reference')) + '</dt><dd>' + esc(sg.ref) + '</dd>' +
+            sg.detail.map(function (d) { return '<dt>' + esc(dl(d[0])) + '</dt><dd>' + esc(fmtVal(d[1])) + '</dd>'; }).join('') +
           '</dl>' +
-          '<p class="fail"><b>Where it fails:</b> ' + esc(s.fail) + '</p>' +
+          '<p class="fail"><b>' + esc(t('sig.fails')) + '</b> ' + esc(sigFail(sg)) + '</p>' +
         '</div>' +
       '</details>';
     }).join('');
@@ -1556,16 +2026,16 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
       $$('#signalList .bar i').forEach(function (b) { b.style.width = b.dataset.w + '%'; });
     });
 
-    /* highlight */
     var ranges = L.stock.ranges.slice();
     (L.injection || []).forEach(function (r) { ranges.push(r); });
-    $('#hlLead').innerHTML = L.stock.hits.length
-      ? esc(L.stock.hits.length + ' phrase' + (L.stock.hits.length === 1 ? '' : 's') + ' from the stock list appear here. Darker marks are the strongly AI-typical ones.')
-      : 'Nothing from the stock-phrase list appears. That is one signal, not a clean bill of health.';
+    var lead = L.stock.hits.length
+      ? t('evidence.found', { n: L.stock.hits.length })
+      : t('evidence.none');
+    if (L.injectionCount) lead += ' ' + t('evidence.injection');
+    $('#hlLead').textContent = lead;
     $('#highlightBox').innerHTML = highlight(state.text, ranges);
   }
 
-  /* ---------------- model judge ---------------- */
   function parseModel(text) {
     if (!text) return null;
     var s = text.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
@@ -1696,44 +2166,39 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     var wl = 1 - wm;
     var value = L.usable ? (L.index * wl + (M ? M.ai_likelihood * wm : 0)) : L.index;
     var tone = toneFor(value);
-    var band, bandNote, disagree = false;
+    var bandKey, bandNote, disagree = false;
 
-    if (!L.usable) {
-      band = 'Not enough text';
-      bandNote = 'Under 40 words. The signals are shown for transparency, but no verdict is offered.';
-      tone = 'mid';
-      value = 0;
-    } else if (M && Math.abs(L.index - M.ai_likelihood) >= 35) {
-      disagree = true;
-      band = 'Signals disagree';
-      bandNote = 'The measurements and the model judge are ' + Math.round(Math.abs(L.index - M.ai_likelihood)) + ' points apart. Read both, and trust neither.';
-    } else if (value >= 75) { band = 'Strong AI-pattern signals'; bandNote = 'Most measurable signals and the model judge sit on the AI side.'; }
-    else if (value >= 60) { band = 'AI-leaning'; bandNote = 'Several signals point toward AI drafting. None of them decides alone.'; }
-    else if (value >= 40) { band = 'Inconclusive'; bandNote = 'The evidence does not separate this text either way.'; }
-    else if (value >= 25) { band = 'Human-leaning'; bandNote = 'Most signals sit closer to the human reference samples.'; }
-    else { band = 'Strong human-pattern signals'; bandNote = 'Structure and phrasing look like unprompted human writing.'; }
+    if (!L.usable) { bandKey = 'band.none'; bandNote = t('band.none.note'); tone = 'mid'; value = 0; }
+    else if (M && Math.abs(L.index - M.ai_likelihood) >= 35) {
+      disagree = true; bandKey = 'band.disagree';
+      bandNote = t('band.disagree.note', { v: Math.round(Math.abs(L.index - M.ai_likelihood)) });
+    }
+    else if (value >= 75) { bandKey = 'band.strong'; bandNote = t('band.strong.note'); }
+    else if (value >= 60) { bandKey = 'band.ai'; bandNote = t('band.ai.note'); }
+    else if (value >= 40) { bandKey = 'band.mid'; bandNote = t('band.mid.note'); }
+    else if (value >= 25) { bandKey = 'band.human'; bandNote = t('band.human.note'); }
+    else { bandKey = 'band.strongHuman'; bandNote = t('band.strongHuman.note'); }
 
-    /* explanation */
     var parts = [];
-    var sorted = L.signals.filter(function (s) { return s.applicable; })
+    var sorted = L.signals.filter(function (sg) { return sg.applicable; })
       .sort(function (a, b) { return b.contribution - a.contribution; });
     var top = sorted.slice(0, 2);
     if (!L.usable) {
-      parts.push('Only ' + L.words + ' words. Too little to measure, so no percentage is offered.');
+      parts.push(t('bl.tooShort', { n: L.words }));
     } else {
-      parts.push('<b>Local engine: ' + Math.round(L.index) + '%.</b> Driven by ' + top.map(function (s) { return s.name.toLowerCase(); }).join(' and ') + '.');
+      var topNames = top.map(function (sg) { return sigName(sg).toLowerCase(); }).join(t('join.and'));
+      parts.push(t('bl.localOnly', { v: Math.round(L.index), top: topNames }));
       if (L.stock.hits.length) {
-        parts.push('It matched ' + L.stock.hits.length + ' stock phrase' + (L.stock.hits.length === 1 ? '' : 's') + ' (' + L.stock.hits.slice(0, 3).map(function (h) { return '"' + esc(h.phrase) + '"'; }).join(', ') + ').');
+        var list = L.stock.hits.slice(0, 3).map(function (h) { return '"' + esc(h.phrase) + '"'; }).join(', ');
+        parts.push(t('bl.stock', { n: L.stock.hits.length, list: list }));
       }
-      if (M) {
-        parts.push('<b>Model judge: ' + M.ai_likelihood + '%.</b> ' + esc(M.note || ''));
-      } else if (state.modelStatus === 'failed') {
-        parts.push('<b>Model judge did not answer</b>, so the number above rests on the local measurements only.');
-      }
-      if (disagree) parts.push('The two disagree by ' + Math.round(Math.abs(L.index - M.ai_likelihood)) + ' points, which is the honest outcome here: the text is genuinely ambiguous.');
-      parts.push('Read it as a question to ask, not a conclusion to announce.');
+      parts.push(t('bl.burst', { avg: L.avgLen.toFixed(1), sd: L.sdLen.toFixed(1), b: L.burst.toFixed(2) }));
+      if (M) parts.push(t('bl.model', { v: M.ai_likelihood, note: esc(M.note || '') }));
+      else if (state.modelStatus === 'failed') parts.push(t('bl.modelFailed'));
+      if (disagree) parts.push(t('bl.disagree', { v: Math.round(Math.abs(L.index - M.ai_likelihood)) }));
+      parts.push(t('bl.close'));
     }
-    state.combined = { value: value, tone: tone, band: band, bandNote: bandNote, disagree: disagree, explanation: parts.join(' ') };
+    state.combined = { value: value, tone: tone, bandKey: bandKey, bandNote: bandNote, disagree: disagree, explanation: parts.join(' ') };
     renderResult();
     renderModelCard();
   }
@@ -1741,47 +2206,48 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
   function renderModelCard() {
     var card = $('#modelCard');
     if (!card) return;
-    var M = state.model, s = state.modelStatus;
-    var head = '<div class="card-h"><h2>Model judge</h2><span class="hint">' + esc(MODEL.label) + ' &middot; sends the text to ' + esc(MODEL.host) + '</span></div>' +
-      '<details class="mset"><summary>Use your own model endpoint</summary>' +
-      '<p class="lead" style="font-size:12.5px;margin:8px 0">Any OpenAI-compatible endpoint works (Groq, Gemini, OpenAI, a local server). The key is stored in this browser only, never in the page or the repo.</p>' +
+    var M = state.model, st = state.modelStatus;
+    var head = '<div class="card-h"><h2>' + esc(t('model.title')) + '</h2><span class="hint">' + esc(t('model.hint', { label: MODEL.label, host: MODEL.host })) + '</span></div>' +
+      '<details class="mset"><summary>' + esc(t('model.settings.summary')) + '</summary>' +
+      '<p class="lead" style="font-size:12.5px;margin:8px 0">' + esc(t('model.settings.p')) + '</p>' +
       '<div class="msetgrid">' +
-      '<input id="mEndpoint" placeholder="https://api.example.com/v1/chat/completions" value="' + esc(MODEL.user ? MODEL.user.endpoint : '') + '">' +
-      '<input id="mModel" placeholder="model name" value="' + esc(MODEL.user ? MODEL.user.model : '') + '">' +
-      '<input id="mKey" type="password" placeholder="API key (optional)" value="">' +
-      '<button class="btn btn-sm" id="mSave">Save</button>' +
-      (MODEL.user ? '<button class="btn btn-sm" id="mClear">Remove</button>' : '') +
+      '<input id="mEndpoint" placeholder="' + esc(t('model.ep.ph')) + '" value="' + esc(MODEL.user ? MODEL.user.endpoint : '') + '">' +
+      '<input id="mModel" placeholder="' + esc(t('model.model.ph')) + '" value="' + esc(MODEL.user ? MODEL.user.model : '') + '">' +
+      '<input id="mKey" type="password" placeholder="' + esc(t('model.key.ph')) + '" value="">' +
+      '<button class="btn btn-sm" id="mSave">' + esc(t('model.save')) + '</button>' +
+      (MODEL.user ? '<button class="btn btn-sm" id="mClear">' + esc(t('model.remove')) + '</button>' : '') +
       '</div></details>';
     var body;
     if (!MODEL.enabled) {
-      body = '<p class="lead">Switched off. Only the local measurements are used.</p>' +
-        '<div class="btnrow"><button class="btn btn-sm" id="btnModelOn">Turn the model judge on</button></div>';
-    } else if (s === 'running') {
-      body = '<p class="lead"><span class="spinner"></span> Asking the model for a second opinion. It usually takes a few seconds.</p>';
+      body = '<p class="lead">' + esc(t('model.off')) + '</p>' +
+        '<div class="btnrow"><button class="btn btn-sm" id="btnModelOn">' + esc(t('model.off.btn')) + '</button></div>';
+    } else if (st === 'running') {
+      body = '<p class="lead"><span class="spinner"></span>' + esc(t('model.running')) + '</p>';
     } else if (M && M.ok) {
       var feats = (M.features || []).map(function (f) {
-        var dir = (f.direction === 'human') ? 'ok' : 'bad';
-        return '<li><span class="tag ' + (dir === 'ok' ? 'mod' : 'strong') + '">' + esc(f.direction || 'ai') + '</span><div><b>' + esc(f.name || '') + '</b> &middot; <span style="color:var(--muted)">"' + esc(f.evidence || '') + '"</span></div></li>';
+        var dir = (f.direction === 'human') ? 'mod' : 'strong';
+        return '<li><span class="tag ' + dir + '">' + esc(f.direction || 'ai') + '</span><div><b>' + esc(f.name || '') + '</b> &middot; <span style="color:var(--muted)">"' + esc(f.evidence || '') + '"</span></div></li>';
       }).join('');
+      var wTxt = (M.verdict === 'uncertain') ? '30%' : '55%';
       body = '<div class="modelrow">' +
-        '<div><div class="modelnum">' + M.ai_likelihood + '<small>%</small></div><div class="modellbl">model estimate</div></div>' +
+        '<div><div class="modelnum">' + M.ai_likelihood + '<small>%</small></div><div class="modellbl">' + esc(t('model.estimate')) + '</div></div>' +
         '<div><div class="verdictpill ' + (M.verdict === 'ai' ? 'bad' : (M.verdict === 'human' ? 'ok' : 'mid')) + '">' + esc(M.verdict) + '</div>' +
-        '<div class="modellbl">model confidence: ' + esc(M.confidence) + ' &middot; ' + Math.round(M.ms / 100) / 10 + 's</div></div>' +
+        '<div class="modellbl">' + esc(t('model.confidence', { v: M.confidence })) + ' &middot; ' + Math.round(M.ms / 100) / 10 + 's</div></div>' +
         '</div>' +
         (feats ? '<ul class="ev" style="margin-top:12px">' + feats + '</ul>' : '') +
-        (M.would ? '<p class="qa" style="margin-top:12px"><b>What would change its verdict</b><span style="font-size:13.4px;color:var(--ink2)">' + esc(M.would) + '</span></p>' : '') +
-        '<p style="margin-top:12px;font-size:12.5px;color:var(--faint)">This is the model\'s own estimate, not a calibrated probability, and it can be fooled by text written to please it. It carries ' + (M.verdict === 'uncertain' ? '30%' : '55%') + ' of the combined number.</p>';
+        (M.would ? '<p class="qa" style="margin-top:12px"><b>' + esc(t('model.wouldChange')) + '</b><span style="font-size:13.4px;color:var(--ink2)">' + esc(M.would) + '</span></p>' : '') +
+        '<p style="margin-top:12px;font-size:12.5px;color:var(--faint)">' + esc(t('model.weightNote', { w: wTxt })) + '</p>';
     } else if (M && M.raw) {
-      body = '<p class="lead">The model answered, but not in the requested shape. Its reply is kept below rather than parsed.</p>' +
+      body = '<p class="lead">' + esc(t('model.unreadable')) + '</p>' +
         '<div class="hl" style="max-height:180px">' + esc(M.raw) + '</div>' +
-        '<div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">Ask again</button></div>';
-    } else if (s === 'failed') {
+        '<div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">' + esc(t('model.retry')) + '</button></div>';
+    } else if (st === 'failed') {
       body = '<p class="lead" style="color:#f2c274">' + esc(state.lastErr) + '</p>' +
-        (state.cooldownUntil > Date.now() ? '<p class="lead" style="font-size:12.5px">Next free slot opens in <b id="cdTimer">' + Math.ceil((state.cooldownUntil - Date.now()) / 1000) + '</b> seconds.</p>' : '') +
-        '<p class="lead" style="font-size:12.5px">The local measurements above stand on their own. Nothing was invented to fill the gap.</p>' +
-        '<div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">Try the model again</button></div>';
+        (state.cooldownUntil > Date.now() ? '<p class="lead" style="font-size:12.5px">' + t('model.cooldown', { v: Math.ceil((state.cooldownUntil - Date.now()) / 1000) }) + '</p>' : '') +
+        '<p class="lead" style="font-size:12.5px">' + esc(t('model.localStands')) + '</p>' +
+        '<div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">' + esc(t('model.retry')) + '</button></div>';
     } else {
-      body = '<p class="lead">Not asked yet.</p><div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">Ask the model</button></div>';
+      body = '<p class="lead">' + esc(t('model.notAsked')) + '</p><div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">' + esc(t('model.ask')) + '</button></div>';
     }
     card.innerHTML = head + body;
     var on = $('#btnModelOn'); if (on) on.addEventListener('click', function () { MODEL.enabled = true; askModel(state.text); });
@@ -1789,7 +2255,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     var sv = $('#mSave');
     if (sv) sv.addEventListener('click', function () {
       var ep = $('#mEndpoint').value.trim(), md = $('#mModel').value.trim(), ky = $('#mKey').value;
-      if (!ep || !md) { state.lastErr = 'An endpoint URL and a model name are both needed.'; renderModelCard(); return; }
+      if (!ep || !md) { state.lastErr = t('model.badSettings'); renderModelCard(); return; }
       saveModelSettings(ep, md, ky);
       renderModelCard();
       if (state.text) askModel(state.text);
@@ -1804,7 +2270,6 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     });
   }
 
-  /* ---------------- run text analysis ---------------- */
   function runText() {
     var text = $('#txt').value.trim();
     if (!text) { $('#txt').focus(); return; }
@@ -1834,27 +2299,30 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     var L = state.local, C = state.combined, M = state.model;
     if (!L || !C) return;
     var lines = [
-      'Signal, AI content evidence report',
-      'Date: ' + new Date().toISOString().slice(0, 16).replace('T', ' '),
-      'Words: ' + L.words + '  Sentences: ' + L.sentences,
-      'Combined index: ' + Math.round(C.value) + '% (' + C.band + ')',
-      'Local engine: ' + Math.round(L.index) + '% over ' + L.signals.filter(function (s) { return s.applicable; }).length + ' signals',
-      M && M.ok ? 'Model judge: ' + M.ai_likelihood + '% (' + M.verdict + ', ' + M.confidence + ' confidence)' : 'Model judge: not used',
+      'Signal / ' + t('brand.sub'),
+      new Date().toISOString().slice(0, 16).replace('T', ' '),
+      t('chip.words', { n: L.words }) + '  |  ' + L.sentences + ' ' + t('stats.sentences'),
+      t('res.cap') + ': ' + Math.round(C.value) + '% (' + t(C.bandKey) + ')',
+      t('chip.local', { v: Math.round(L.index) }),
+      M && M.ok ? t('chip.model', { v: M.ai_likelihood }) + ' (' + M.verdict + ', ' + M.confidence + ')' : t('chip.modelOff'),
       '',
-      'Signals (score toward AI, weight, contribution):'
+      t('signals.title') + ':'
     ];
-    L.signals.forEach(function (s) {
-      lines.push('  ' + (s.applicable ? '•' : '–') + ' ' + s.name + ': ' + Math.round(s.score * 100) + '/100, w=' + Math.round(s.weight * 100) + '%, ' + s.contribution.toFixed(1) + ' pts  [' + s.value + ']');
+    L.signals.forEach(function (sg) {
+      lines.push('  ' + (sg.applicable ? '-' : 'x') + ' ' + sigName(sg) + ': ' + Math.round(sg.score * 100) + '/100, ' + t('sig.weight') + ' ' + Math.round(sg.weight * 100) + '%, ' + (sg.contribution || 0).toFixed(1) + ' | ' + sg.value);
     });
-    if (L.stock.hits.length) lines.push('', 'Stock phrases matched: ' + L.stock.hits.map(function (h) { return h.phrase; }).join('; '));
+    if (L.stock.hits.length) lines.push('', t('evidence.title') + ': ' + L.stock.hits.map(function (h) { return h.phrase; }).join('; '));
     if (M && M.ok && M.features.length) {
-      lines.push('', 'Model features:');
-      M.features.forEach(function (f) { lines.push('  • ' + f.name + ' ("' + f.evidence + '")'); });
+      lines.push('', t('model.title') + ':');
+      M.features.forEach(function (f) { lines.push('  - ' + f.name + ' ("' + f.evidence + '")'); });
     }
-    lines.push('', 'Limits: this index measures writing patterns, not authorship. Formal, translated or edited human writing scores high; edited AI writing scores low. It is a signal, not evidence of misconduct.');
+    lines.push('', t('caveat.title') + ' ' + t('caveat.body'));
     var txt = lines.join('\n');
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () { $('#btnCopy').textContent = 'Copied'; setTimeout(function () { $('#btnCopy').textContent = 'Copy summary'; }, 1600); });
+      navigator.clipboard.writeText(txt).then(function () {
+        $('#btnCopy').textContent = t('btn.copied');
+        setTimeout(function () { $('#btnCopy').textContent = t('btn.copy'); }, 1600);
+      });
     }
   });
   $('#btnPrint').addEventListener('click', function () { window.print(); });
@@ -1862,31 +2330,35 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
   /* ---------------- image ---------------- */
   function renderImage(rep, fileName) {
     $('#imgResult').hidden = false;
-    var v = rep.verdict || { kind: 'none', title: 'No verdict', body: '' };
+    var v = rep.verdict || { vkind: 'none' };
+    var vk = v.vkind || 'none';
     var card = $('#verdictCard');
     card.className = 'verdictcard ' + ({ gen: 'v-gen', cam: 'v-cam', edit: 'v-edit', none: 'v-none' }[v.kind] || 'v-none');
-    $('#verdictTitle').textContent = v.title;
-    $('#verdictBody').textContent = v.body;
+    $('#verdictTitle').textContent = t('v.' + vk + '.title');
+    $('#verdictBody').textContent = t('v.' + vk + '.body');
     $('#evidenceList').innerHTML = rep.evidence.map(function (e) {
       var cls = { strong: 'strong', moderate: 'mod', weak: 'weak', none: 'none' }[e.tag] || 'weak';
-      return '<li><span class="tag ' + cls + '">' + e.tag + '</span><div>' + esc(e.text) + '</div></li>';
+      var txt = e.code ? t('ev.' + e.code, e.params || {}) : e.text;
+      return '<li><span class="tag ' + cls + '">' + esc(t('ev.' + e.tag)) + '</span><div>' + esc(txt) + '</div></li>';
     }).join('');
     var metaRows = Object.keys(rep.meta || {}).map(function (k) {
-      return '<tr><th>' + esc(k) + '</th><td>' + esc(rep.meta[k]) + '</td></tr>';
+      return '<tr><th>' + esc(k) + '</th><td dir="ltr">' + esc(rep.meta[k]) + '</td></tr>';
     }).join('');
-    $('#metaTable').innerHTML = '<tbody>' + (metaRows || '<tr><th>fields</th><td>none found</td></tr>') + '</tbody>';
+    $('#metaTable').innerHTML = '<tbody>' + (metaRows || '<tr><th>' + esc(t('img.facts.none')) + '</th><td>-</td></tr>') + '</tbody>';
     var tech = [
-      ['file', fileName || rep.fileName],
-      ['format', rep.format],
-      ['size', rep.sizeText + ' (' + rep.bytes.toLocaleString() + ' bytes)'],
-      ['dimensions', rep.dims ? rep.dims.w + ' x ' + rep.dims.h + (rep.megapixels ? ' (' + rep.megapixels + ' MP)' : '') : 'not read'],
-      ['bits per pixel', rep.bpp ? rep.bpp.toFixed(2) : 'n/a'],
-      ['known size match', rep.sizeMatch || 'none'],
-      ['camera fields', rep.camera && rep.camera.length ? rep.camera.join(', ') : 'none'],
-      ['signatures', rep.signatures && rep.signatures.length ? rep.signatures.map(function (s) { return s.label + ' (' + s.kind + ')'; }).join(', ') : 'none'],
-      ['container parts', (rep.segments || []).slice(0, 12).map(function (s) { return s.name + '(' + s.len + ')'; }).join(', ') || 'n/a']
+      [t('img.facts.file'), fileName || rep.fileName],
+      [t('img.facts.format'), rep.format],
+      [t('img.facts.size'), rep.sizeText + ' (' + rep.bytes.toLocaleString() + ')'],
+      [t('img.facts.dims'), rep.dims ? rep.dims.w + ' x ' + rep.dims.h + (rep.megapixels ? ' (' + rep.megapixels + ' MP)' : '') : t('img.facts.na')],
+      [t('img.facts.bpp'), rep.bpp ? rep.bpp.toFixed(2) : t('img.facts.na')],
+      [t('img.facts.sizeMatch'), rep.sizeMatch || t('img.facts.none')],
+      [t('img.facts.camera'), rep.camera && rep.camera.length ? rep.camera.join(', ') : t('img.facts.none')],
+      [t('img.facts.sigs'), rep.signatures && rep.signatures.length ? rep.signatures.map(function (x) { return x.label + ' (' + x.kind + ')'; }).join(', ') : t('img.facts.none')],
+      [t('img.facts.parts'), (rep.segments || []).slice(0, 12).map(function (x) { return x.name + '(' + x.len + ')'; }).join(', ') || t('img.facts.na')]
     ];
-    $('#techTable').innerHTML = '<tbody>' + tech.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody>';
+    $('#techTable').innerHTML = '<tbody>' + tech.map(function (r) {
+      return '<tr><th>' + esc(r[0]) + '</th><td dir="ltr">' + esc(r[1]) + '</td></tr>';
+    }).join('') + '</tbody>';
     $$('#imgResult .card').forEach(function (c, i) { c.style.animationDelay = (i * 60) + 'ms'; });
   }
 
@@ -1898,8 +2370,8 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     lastFileSig = sig;
     $('#imgResult').hidden = false;
     $('#verdictCard').className = 'verdictcard v-none';
-    $('#verdictTitle').textContent = 'Reading the file...';
-    $('#verdictBody').textContent = 'Parsing ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB) on this device.';
+    $('#verdictTitle').textContent = t('img.reading.title');
+    $('#verdictBody').textContent = t('img.reading.body', { name: file.name, kb: Math.round(file.size / 1024) });
     $('#evidenceList').innerHTML = '';
     $('#metaTable').innerHTML = '<tbody></tbody>';
     $('#techTable').innerHTML = '<tbody></tbody>';
@@ -1917,14 +2389,14 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (err) {
         $('#verdictCard').className = 'verdictcard v-none';
-        $('#verdictTitle').textContent = 'The file could not be analysed';
-        $('#verdictBody').textContent = 'This page hit an error reading the file: ' + String(err && err.message || err) + '. Nothing was guessed in its place.';
+        $('#verdictTitle').textContent = t('img.analysefail.title');
+        $('#verdictBody').textContent = t('img.analysefail.body', { err: String(err && err.message || err) });
       }
     };
     var failRead = function (err) {
       $('#verdictCard').className = 'verdictcard v-none';
-      $('#verdictTitle').textContent = 'The file could not be read';
-      $('#verdictBody').textContent = 'The browser refused to read this file (' + String(err && err.message || err) + '). Try choosing it again from Files.';
+      $('#verdictTitle').textContent = t('img.readfail.title');
+      $('#verdictBody').textContent = t('img.readfail.body', { err: String(err && err.message || err) });
     };
     var readOnce = function () {
       if (file.arrayBuffer) return file.arrayBuffer();
@@ -1963,14 +2435,12 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
   /* ---------------- method tab ---------------- */
   var methodBuilt = false;
   function buildMethod() {
-    if (methodBuilt) return;
-    methodBuilt = true;
     var probe = SignalText.analyze(BASELINE.human[0].text, BASELINE);
-    $('#weightsTable').querySelector('tbody').innerHTML = probe.signals.map(function (s, i) {
-      return '<tr><td class="num">' + (i + 1) + '</td><td><b>' + esc(s.name) + '</b></td><td class="num">' + Math.round(s.weight * 100) + '%</td><td class="wrap">' + esc(s.measure) + '</td><td class="wrap">' + esc(s.fail) + '</td></tr>';
+    $('#weightsTable').querySelector('tbody').innerHTML = probe.signals.map(function (sg, i) {
+      return '<tr><td class="num">' + (i + 1) + '</td><td><b>' + esc(sigName(sg)) + '</b></td><td class="num">' + Math.round(sg.weight * 100) + '%</td><td class="wrap">' + esc(sigMeasure(sg)) + '</td><td class="wrap">' + esc(sigFail(sg)) + '</td></tr>';
     }).join('');
-    var rows = BASELINE.human.map(function (s) { return { s: s, cls: 'human' }; })
-      .concat(BASELINE.ai.map(function (s) { return { s: s, cls: 'ai' }; }));
+    var rows = BASELINE.human.map(function (x) { return { s: x, cls: 'human' }; })
+      .concat(BASELINE.ai.map(function (x) { return { s: x, cls: 'ai' }; }));
     $('#baselineTable').querySelector('tbody').innerHTML = rows.map(function (r) {
       var m = SignalText._internals.oneMetrics(r.s.text);
       return '<tr><td><b>' + esc(r.s.label) + '</b><div style="color:var(--faint);font-size:11.5px">' + esc(r.s.kind) + ' &middot; ' + esc(r.s.source) + '</div></td>' +
@@ -1979,8 +2449,8 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
         '<td class="num">' + m.stock.toFixed(1) + '</td><td class="num">' + (m.rep4 * 100).toFixed(1) + '%</td></tr>';
     }).join('');
     var phrases = SignalText.PHRASES.slice().sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); });
-    $('#phraseChips').innerHTML = phrases.map(function (p) {
-      return '<span style="' + (p[1] === 2 ? 'border-color:rgba(248,113,113,.3);color:#f9a3a3' : '') + '">' + esc(p[0]) + ' <b style="opacity:.55">' + p[1] + '</b></span>';
+    $('#phraseChips').innerHTML = phrases.map(function (ph) {
+      return '<span style="' + (ph[1] === 2 ? 'border-color:rgba(248,113,113,.3);color:#f9a3a3' : '') + '">' + esc(ph[0]) + ' <b style="opacity:.55">' + ph[1] + '</b></span>';
     }).join('');
   }
 
@@ -2010,6 +2480,35 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     '.msetgrid input{width:100%;border:1px solid var(--line);border-radius:9px;background:#0a1017;color:var(--ink);font:13px/1.4 var(--mono);padding:10px}';
   document.head.appendChild(styles);
 
+
+  /* ---------------- language ---------------- */
+  function applyLang(next) {
+    if (next && I18N[next]) LANG = next;
+    try { localStorage.setItem('signal.lang', LANG); } catch (e) {}
+    var dict = I18N[LANG];
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = dict.dir;
+    document.title = t('title');
+    $$('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (dict[k] !== undefined) el.innerHTML = dict[k];
+    });
+    $$('[data-i18n-ph]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-ph');
+      if (dict[k] !== undefined) el.setAttribute('placeholder', dict[k]);
+    });
+    $$('.langtog button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === LANG));
+    });
+    if (state.local) { combine(); }
+    if (state.imgRep) { renderImage(state.imgRep, state.imgName); }
+    buildMethod();
+  }
+  $$('.langtog button').forEach(function (b) {
+    b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
+  });
+  applyLang(LANG);
+
   var mc = document.createElement('div');
   mc.className = 'card reveal'; mc.id = 'modelCard';
   var hlCard = $('#highlightBox').closest('.card');
@@ -2018,4 +2517,4 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 })();
 </script>
 </body>
-                     </html>
+  </html>
