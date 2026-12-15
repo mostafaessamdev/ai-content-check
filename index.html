@@ -2385,14 +2385,17 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     $('#metaTable').innerHTML = '<tbody></tbody>';
     $('#techTable').innerHTML = '<tbody></tbody>';
     var prev = $('#imgPreview'), img = $('#imgPreviewImg');
-    if (/^image\//.test(file.type)) {
-      var url = URL.createObjectURL(file);
-      img.onload = function () { URL.revokeObjectURL(url); };
-      img.src = url; prev.style.display = 'block';
-    } else { prev.style.display = 'none'; }
+    prev.style.display = 'none';
     var done = function (buf) {
       try {
         var rep = SignalImage.analyze(new Uint8Array(buf), file.name, file.type);
+        state.imgRep = rep; state.imgName = file.name;
+        try {
+          if (/^image\//.test(file.type || '') && window.URL && URL.createObjectURL) {
+            img.src = URL.createObjectURL(new Blob([buf], { type: file.type }));
+            prev.style.display = 'block';
+          }
+        } catch (e0) {}
         renderImage(rep, file.name);
         var el = document.getElementById('imgResult');
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
