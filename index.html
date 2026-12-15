@@ -1400,15 +1400,21 @@ var SAMPLES = {
    says so before and after.
    ========================================================================= */
 var MODEL = {
+  routes: ['https://text.pollinations.ai/openai', 'https://text.pollinations.ai/'],
   endpoint: 'https://text.pollinations.ai/openai',
   models: ['openai', 'openai-fast', 'gpt-oss-20b'],
   label: 'GPT-6 Luna (anonymous free tier)',
   host: 'text.pollinations.ai',
   enabled: true,
   maxChars: 6000,
-  attempts: 3,
-  timeoutMs: 22000
+  maxTries: 4,
+  timeoutMs: 16000,
+  user: null
 };
+try {
+  var saved = JSON.parse(localStorage.getItem('signal.model') || 'null');
+  if (saved && saved.endpoint) { MODEL.user = saved; MODEL.label = saved.label || saved.model; MODEL.host = saved.endpoint.replace(/^https?:\/\//, '').split('/')[0]; }
+} catch (e) {}
 
 var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below was produced by a large language model or written by a human.\n\n' +
   'Rules:\n' +
@@ -1570,39 +1576,43 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  function askOnce(modelId, payload) {
-    var body = {
-      model: modelId,
-      messages: [{ role: 'user', content: RUBRIC + payload }],
-      temperature: 0.2,
-      max_tokens: 700
-    };
+  function askOnce(route, modelId, payload) {
+    var headers = { 'Content-Type': 'application/json' };
+    var body;
+    if (MODEL.user) {
+      headers['Authorization'] = 'Bearer ' + MODEL.user.key;
+      body = { model: MODEL.user.model, messages: [{ role: 'user', content: RUBRIC + payload }], temperature: 0.2, max_tokens: 700 };
+    } else {
+      body = { model: modelId, messages: [{ role: 'user', content: RUBRIC + payload }], temperature: 0.2, max_tokens: 700, jsonMode: true };
+    }
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, MODEL.timeoutMs);
     var t0 = Date.now();
-    return fetch(MODEL.endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+    return fetch(route, {
+      method: 'POST', headers: headers, body: JSON.stringify(body),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
       return r.text().then(function (t) {
+        clearTimeout(timer);
         var env = null;
         try { env = JSON.parse(t); } catch (e) {}
-        clearTimeout(timer);
         if (!r.ok) {
-          var msg = (env && env.error && env.error.message) || ('HTTP ' + r.status);
+          var msg = (env && env.error && env.error.message) || (typeof t === 'string' && t.slice(0, 160)) || ('HTTP ' + r.status);
           var err = new Error(msg);
           err.code = env && env.error && env.error.code;
           err.status = r.status;
           throw err;
         }
-        if (!env || !env.choices || !env.choices[0]) throw new Error('Unexpected reply from the model endpoint.');
-        return { content: env.choices[0].message.content, model: env.model || modelId, ms: Date.now() - t0 };
+        var content = (env && env.choices && env.choices[0]) ? env.choices[0].message.content : t;
+        return { content: content, model: (env && env.model) || modelId, ms: Date.now() - t0 };
       });
     }).catch(function (e) {
       clearTimeout(timer);
-      if (e && e.name === 'AbortError') { var t = new Error('The model did not answer within ' + Math.round(MODEL.timeoutMs / 1000) + ' seconds.'); t.code = 'TIMEOUT'; throw t; }
+      if (e && e.name === 'AbortError') {
+        var t = new Error('The model did not answer within ' + Math.round(MODEL.timeoutMs / 1000) + ' seconds.');
+        t.code = 'TIMEOUT';
+        throw t;
+      }
       throw e;
     });
   }
@@ -1613,42 +1623,47 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     renderResult();
     renderModelCard();
     var payload = text.slice(0, MODEL.maxChars);
-    var last = null;
-    for (var i = 0; i < MODEL.attempts && i < MODEL.models.length; i++) {
-      try {
-        var out = await askOnce(MODEL.models[i], payload);
-        var j = parseModel(out.content);
-        if (!j || j.ai_likelihood === undefined || j.ai_likelihood === null) {
-          state.modelStatus = 'failed';
-          state.lastErr = 'The model replied in a form this page could not read. Its raw answer is below.';
-          state.model = { ok: false, raw: out.content, ms: out.ms };
+    var tries = 0, last = null;
+    var routes = MODEL.user ? [MODEL.user.endpoint] : MODEL.routes;
+    outer:
+    for (var r = 0; r < routes.length; r++) {
+      for (var i = 0; i < MODEL.models.length; i++) {
+        if (tries >= MODEL.maxTries) break outer;
+        tries++;
+        try {
+          var out = await askOnce(routes[r], MODEL.user ? MODEL.user.model : MODEL.models[i], payload);
+          var j = parseModel(out.content);
+          if (!j || j.ai_likelihood === undefined || j.ai_likelihood === null) {
+            state.modelStatus = 'failed';
+            state.lastErr = 'The model replied in a form this page could not read. Its raw answer is below.';
+            state.model = { ok: false, raw: String(out.content).slice(0, 1200), ms: out.ms };
+            combine();
+            return;
+          }
+          state.modelStatus = 'ok';
+          state.model = {
+            ok: true,
+            verdict: String(j.verdict || 'uncertain'),
+            ai_likelihood: Math.max(0, Math.min(100, Math.round(Number(j.ai_likelihood)))),
+            confidence: String(j.confidence || 'unknown'),
+            features: Array.isArray(j.features) ? j.features : [],
+            would: j.would_change_verdict || '',
+            note: j.note || '',
+            model: out.model, ms: out.ms
+          };
           combine();
           return;
+        } catch (e) {
+          last = e;
+          var msg = String(e && e.message || e);
+          if (e && e.code === 'FREE_LIMIT') {
+            var retry = /retry after (\d+)/i.exec(msg);
+            state.cooldownUntil = Date.now() + ((retry ? parseInt(retry[1], 10) : 45) + 1) * 1000;
+            break outer;
+          }
+          if (!/invalid model or alias|Bad Request/i.test(msg)) break outer;
+          await sleep(700);
         }
-        state.modelStatus = 'ok';
-        state.model = {
-          ok: true,
-          verdict: String(j.verdict || 'uncertain'),
-          ai_likelihood: Math.max(0, Math.min(100, Math.round(Number(j.ai_likelihood)))),
-          confidence: String(j.confidence || 'unknown'),
-          features: Array.isArray(j.features) ? j.features : [],
-          would: j.would_change_verdict || '',
-          note: j.note || '',
-          model: out.model,
-          ms: out.ms
-        };
-        combine();
-        return;
-      } catch (e) {
-        last = e;
-        var msg = String(e && e.message || e);
-        if (e && e.code === 'FREE_LIMIT') {
-          var retry = /retry after (\d+)/i.exec(msg);
-          state.cooldownUntil = Date.now() + ((retry ? parseInt(retry[1], 10) : 45) + 1) * 1000;
-          break;
-        }
-        if (!/invalid model or alias/i.test(msg)) break;
-        await sleep(900);
       }
     }
     state.modelStatus = 'failed';
@@ -1657,12 +1672,18 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     if (last && last.code === 'FREE_LIMIT') {
       state.lastErr = 'The free public model allows one reply every 45 seconds. Try again in ' + (rt ? rt[1] + ' seconds.' : 'a moment.');
     } else if (/invalid model or alias/i.test(m2)) {
-      state.lastErr = 'The free public model endpoint is switching backends right now and rejected the model name three times. This is their outage, not a problem with the text. Try again in a minute.';
+      state.lastErr = 'The free public endpoint is currently rejecting its own model name on this network, on both of its routes. That is their outage, not a problem with the text. The local measurements above stand on their own, and you can point the judge at your own endpoint below.';
     } else {
       state.lastErr = m2;
     }
     state.model = null;
     combine();
+  }
+
+  function saveModelSettings(endpoint, model, key, label) {
+    MODEL.user = { endpoint: endpoint, model: model, key: key, label: label || model };
+    MODEL.host = endpoint.replace(/^https?:\/\//, '').split('/')[0];
+    try { localStorage.setItem('signal.model', JSON.stringify(MODEL.user)); } catch (e) {}
   }
 
   /* ---------------- combination ---------------- */
@@ -1721,7 +1742,16 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     var card = $('#modelCard');
     if (!card) return;
     var M = state.model, s = state.modelStatus;
-    var head = '<div class="card-h"><h2>Model judge</h2><span class="hint">' + esc(MODEL.label) + ' &middot; sends the text to ' + esc(MODEL.host) + '</span></div>';
+    var head = '<div class="card-h"><h2>Model judge</h2><span class="hint">' + esc(MODEL.label) + ' &middot; sends the text to ' + esc(MODEL.host) + '</span></div>' +
+      '<details class="mset"><summary>Use your own model endpoint</summary>' +
+      '<p class="lead" style="font-size:12.5px;margin:8px 0">Any OpenAI-compatible endpoint works (Groq, Gemini, OpenAI, a local server). The key is stored in this browser only, never in the page or the repo.</p>' +
+      '<div class="msetgrid">' +
+      '<input id="mEndpoint" placeholder="https://api.example.com/v1/chat/completions" value="' + esc(MODEL.user ? MODEL.user.endpoint : '') + '">' +
+      '<input id="mModel" placeholder="model name" value="' + esc(MODEL.user ? MODEL.user.model : '') + '">' +
+      '<input id="mKey" type="password" placeholder="API key (optional)" value="">' +
+      '<button class="btn btn-sm" id="mSave">Save</button>' +
+      (MODEL.user ? '<button class="btn btn-sm" id="mClear">Remove</button>' : '') +
+      '</div></details>';
     var body;
     if (!MODEL.enabled) {
       body = '<p class="lead">Switched off. Only the local measurements are used.</p>' +
@@ -1756,6 +1786,22 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     card.innerHTML = head + body;
     var on = $('#btnModelOn'); if (on) on.addEventListener('click', function () { MODEL.enabled = true; askModel(state.text); });
     var rt = $('#btnModelRetry'); if (rt) rt.addEventListener('click', function () { askModel(state.text); });
+    var sv = $('#mSave');
+    if (sv) sv.addEventListener('click', function () {
+      var ep = $('#mEndpoint').value.trim(), md = $('#mModel').value.trim(), ky = $('#mKey').value;
+      if (!ep || !md) { state.lastErr = 'An endpoint URL and a model name are both needed.'; renderModelCard(); return; }
+      saveModelSettings(ep, md, ky);
+      renderModelCard();
+      if (state.text) askModel(state.text);
+    });
+    var cl = $('#mClear');
+    if (cl) cl.addEventListener('click', function () {
+      MODEL.user = null;
+      try { localStorage.removeItem('signal.model'); } catch (e) {}
+      MODEL.host = 'text.pollinations.ai';
+      MODEL.label = 'GPT-6 Luna (anonymous free tier)';
+      renderModelCard();
+    });
   }
 
   /* ---------------- run text analysis ---------------- */
@@ -1911,7 +1957,11 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     '.verdictpill.mid{background:rgba(245,181,68,.1);color:#f2c274}' +
     '.spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(125,176,255,.35);border-top-color:#7db0ff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}' +
     '@keyframes spin{to{transform:rotate(360deg)}}' +
-    '.qa span{display:block;margin-top:4px}';
+    '.qa span{display:block;margin-top:4px}' +
+    '.mset{margin:-4px 0 12px;border-top:1px dashed var(--line);padding-top:10px}' +
+    '.mset summary{font:700 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);cursor:pointer}' +
+    '.msetgrid{display:grid;gap:7px;margin-top:8px}' +
+    '.msetgrid input{width:100%;border:1px solid var(--line);border-radius:9px;background:#0a1017;color:var(--ink);font:13px/1.4 var(--mono);padding:10px}';
   document.head.appendChild(styles);
 
   var mc = document.createElement('div');
@@ -1922,4 +1972,4 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 })();
 </script>
 </body>
-     </html>
+  </html>
