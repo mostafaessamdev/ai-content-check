@@ -1380,11 +1380,13 @@ var SAMPLES = {
    ========================================================================= */
 var MODEL = {
   endpoint: 'https://text.pollinations.ai/openai',
-  model: 'openai',
-  label: 'GPT-6 Luna (openai-fast, anonymous tier)',
+  models: ['openai', 'openai-fast', 'gpt-oss-20b'],
+  label: 'GPT-6 Luna (anonymous free tier)',
   host: 'text.pollinations.ai',
   enabled: true,
-  maxChars: 6000
+  maxChars: 6000,
+  attempts: 3,
+  timeoutMs: 22000
 };
 
 var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below was produced by a large language model or written by a human.\n\n' +
@@ -1545,20 +1547,17 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     try { return JSON.parse(s); } catch (e) { return null; }
   }
 
-  function askModel(text) {
-    state.modelStatus = 'running';
-    state.lastErr = '';
-    renderResult();
-    renderModelCard();
-    var payload = text.slice(0, MODEL.maxChars);
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function askOnce(modelId, payload) {
     var body = {
-      model: MODEL.model,
+      model: modelId,
       messages: [{ role: 'user', content: RUBRIC + payload }],
       temperature: 0.2,
       max_tokens: 700
     };
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, MODEL.timeoutMs);
     var t0 = Date.now();
     return fetch(MODEL.endpoint, {
       method: 'POST',
@@ -1569,44 +1568,80 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
       return r.text().then(function (t) {
         var env = null;
         try { env = JSON.parse(t); } catch (e) {}
+        clearTimeout(timer);
         if (!r.ok) {
           var msg = (env && env.error && env.error.message) || ('HTTP ' + r.status);
           var err = new Error(msg);
           err.code = env && env.error && env.error.code;
+          err.status = r.status;
           throw err;
         }
         if (!env || !env.choices || !env.choices[0]) throw new Error('Unexpected reply from the model endpoint.');
-        return { content: env.choices[0].message.content, model: env.model, ms: Date.now() - t0 };
+        return { content: env.choices[0].message.content, model: env.model || modelId, ms: Date.now() - t0 };
       });
-    }).then(function (out) {
-      clearTimeout(timer);
-      var j = parseModel(out.content);
-      if (!j || typeof j.ai_likelihood !== 'number') {
-        state.modelStatus = 'failed';
-        state.lastErr = 'The model replied in a form this page could not read. Its raw answer is shown below.';
-        state.model = { ok: false, raw: out.content, ms: out.ms };
-        combine();
-        return;
-      }
-      state.modelStatus = 'ok';
-      state.model = {
-        ok: true, verdict: j.verdict, ai_likelihood: Math.max(0, Math.min(100, Math.round(j.ai_likelihood))),
-        confidence: j.confidence || 'unknown', features: Array.isArray(j.features) ? j.features : [],
-        would: j.would_change_verdict || '', note: j.note || '', model: out.model || MODEL.model, ms: out.ms
-      };
-      combine();
     }).catch(function (e) {
       clearTimeout(timer);
-      state.modelStatus = 'failed';
-      var msg = String(e && e.message || e);
-      var retry = /retry after (\d+)/i.exec(msg);
-      if (retry) state.cooldownUntil = Date.now() + (parseInt(retry[1], 10) + 1) * 1000;
-      state.lastErr = e && e.code === 'FREE_LIMIT'
-        ? 'The free public model allows one reply every 45 seconds. Try again in ' + (retry ? retry[1] + ' seconds.' : 'a moment.')
-        : (e && e.name === 'AbortError' ? 'The model did not answer within 45 seconds.' : msg);
-      state.model = null;
-      combine();
+      if (e && e.name === 'AbortError') { var t = new Error('The model did not answer within ' + Math.round(MODEL.timeoutMs / 1000) + ' seconds.'); t.code = 'TIMEOUT'; throw t; }
+      throw e;
     });
+  }
+
+  async function askModel(text) {
+    state.modelStatus = 'running';
+    state.lastErr = '';
+    renderResult();
+    renderModelCard();
+    var payload = text.slice(0, MODEL.maxChars);
+    var last = null;
+    for (var i = 0; i < MODEL.attempts && i < MODEL.models.length; i++) {
+      try {
+        var out = await askOnce(MODEL.models[i], payload);
+        var j = parseModel(out.content);
+        if (!j || j.ai_likelihood === undefined || j.ai_likelihood === null) {
+          state.modelStatus = 'failed';
+          state.lastErr = 'The model replied in a form this page could not read. Its raw answer is below.';
+          state.model = { ok: false, raw: out.content, ms: out.ms };
+          combine();
+          return;
+        }
+        state.modelStatus = 'ok';
+        state.model = {
+          ok: true,
+          verdict: String(j.verdict || 'uncertain'),
+          ai_likelihood: Math.max(0, Math.min(100, Math.round(Number(j.ai_likelihood)))),
+          confidence: String(j.confidence || 'unknown'),
+          features: Array.isArray(j.features) ? j.features : [],
+          would: j.would_change_verdict || '',
+          note: j.note || '',
+          model: out.model,
+          ms: out.ms
+        };
+        combine();
+        return;
+      } catch (e) {
+        last = e;
+        var msg = String(e && e.message || e);
+        if (e && e.code === 'FREE_LIMIT') {
+          var retry = /retry after (\d+)/i.exec(msg);
+          state.cooldownUntil = Date.now() + ((retry ? parseInt(retry[1], 10) : 45) + 1) * 1000;
+          break;
+        }
+        if (!/invalid model or alias/i.test(msg)) break;
+        await sleep(900);
+      }
+    }
+    state.modelStatus = 'failed';
+    var m2 = String(last && last.message || last || 'unknown error');
+    var rt = /retry after (\d+)/i.exec(m2);
+    if (last && last.code === 'FREE_LIMIT') {
+      state.lastErr = 'The free public model allows one reply every 45 seconds. Try again in ' + (rt ? rt[1] + ' seconds.' : 'a moment.');
+    } else if (/invalid model or alias/i.test(m2)) {
+      state.lastErr = 'The free public model endpoint is switching backends right now and rejected the model name three times. This is their outage, not a problem with the text. Try again in a minute.';
+    } else {
+      state.lastErr = m2;
+    }
+    state.model = null;
+    combine();
   }
 
   /* ---------------- combination ---------------- */
@@ -1691,6 +1726,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
         '<div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">Ask again</button></div>';
     } else if (s === 'failed') {
       body = '<p class="lead" style="color:#f2c274">' + esc(state.lastErr) + '</p>' +
+        (state.cooldownUntil > Date.now() ? '<p class="lead" style="font-size:12.5px">Next free slot opens in <b id="cdTimer">' + Math.ceil((state.cooldownUntil - Date.now()) / 1000) + '</b> seconds.</p>' : '') +
         '<p class="lead" style="font-size:12.5px">The local measurements above stand on their own. Nothing was invented to fill the gap.</p>' +
         '<div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">Try the model again</button></div>';
     } else {
