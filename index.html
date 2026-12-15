@@ -1926,14 +1926,22 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
       $('#verdictTitle').textContent = 'The file could not be read';
       $('#verdictBody').textContent = 'The browser refused to read this file (' + String(err && err.message || err) + '). Try choosing it again from Files.';
     };
-    if (file.arrayBuffer) {
-      file.arrayBuffer().then(done).catch(failRead);
-    } else {
-      var fr = new FileReader();
-      fr.onerror = function () { failRead(new Error('FileReader error')); };
-      fr.onload = function () { done(fr.result); };
-      fr.readAsArrayBuffer(file);
-    }
+    var readOnce = function () {
+      if (file.arrayBuffer) return file.arrayBuffer();
+      return new Promise(function (res, rej) {
+        var fr = new FileReader();
+        fr.onerror = function () { rej(new Error('FileReader error')); };
+        fr.onload = function () { res(fr.result); };
+        fr.readAsArrayBuffer(file);
+      });
+    };
+    var attempt = function (n) {
+      readOnce().then(done).catch(function (err) {
+        if (n < 4) { setTimeout(function () { attempt(n + 1); }, 250 * n); return; }
+        failRead(err);
+      });
+    };
+    attempt(1);
   }
 
   var imgInput = $('#imgFile');
