@@ -252,7 +252,7 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
     <div class="hero">
       <div class="eyebrow">Explainable detection</div>
       <h1>Paste text. See every signal behind the number.</h1>
-      <p>Eight measurements, each with its own weight and its own failure mode. <b>No black box, no upload</b>, no server: the analysis runs in this page.</p>
+      <p>Eight measurements, each with its own weight and its own failure mode. <b>No black box and no server of its own</b>: the measurement runs in this page, and you can see exactly when the model judge is asked.</p>
       <div class="feats">
         <span><b>01</b> Burstiness</span>
         <span><b>02</b> Sentence uniformity</span>
@@ -278,6 +278,7 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
       <p class="lead" style="margin-top:11px;font-size:12.5px;color:var(--faint)">Under 120 words the report marks itself unreliable. Under 40 words it refuses to print a percentage.</p>
     </div>
 
+    <div id="errBox" hidden style="margin:12px 0;padding:12px 13px;border-radius:12px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.08);color:#f9a3a3;font-size:13.4px"></div>
     <div id="textResult" hidden>
       <div class="card scorecard reveal">
         <div class="score">
@@ -457,7 +458,7 @@ footer{margin-top:28px;padding:18px 0 36px;border-top:1px solid var(--line2);col
 <footer>
   <div class="wrap">
     <p><b style="color:var(--muted)">Signal</b> measures writing patterns and file metadata. It does not identify authorship, and its output is not proof of anything. Treat every result as one signal among several, and give the person a chance to respond before drawing a conclusion.</p>
-    <p class="noprint" style="margin-top:8px">No text or image leaves this device. The page makes no requests after it loads; the browser's network panel will confirm it.</p>
+    <p class="noprint" style="margin-top:8px">The measurements run on this device. The only outbound request is the optional model judge, which sends the pasted text to the public endpoint named on the result screen. Switch it off and nothing leaves the browser.</p>
   </div>
 </footer>
 <script>
@@ -838,6 +839,9 @@ var SignalText = (function () {
     used.forEach(function (s) {
       s.contribution = wsum > 0 ? (s.weight * s.score / wsum) * 100 : 0;
       s.weightPct = wsum > 0 ? (s.weight / wsum) * 100 : 0;
+    });
+    signals.forEach(function (s) {
+      if (!s.applicable) { s.contribution = 0; s.weightPct = 0; }
     });
 
     var confidence, confNote;
@@ -1309,6 +1313,13 @@ var BASELINE = {
   "kind": "encyclopedic",
   "source": "https://en.wikipedia.org/wiki/Ancient_Egypt",
   "text": "ge; the Middle Kingdom of the Middle Bronze Age; or the New Kingdom of the Late Bronze Age. The pinnacle of ancient Egyptian power was achieved during the New Kingdom, which extended its rule to much of Nubia and a considerable portion of the Levant. After this period, Egypt entered an era of slow decline. Over the course of its history, it was invaded or conquered by a number of foreign civilizations, including the Hyksos, the Kushites, the Assyrians, the Persians, the Greeks and the Romans. The end of ancient Egypt is variously defined as occurring with the end of the Late Period during the Wars of Alexander the Great in 332 BC or with the end of the Greek-ruled Ptolemaic Kingdom during the Roman conquest of Egypt in 30 BC. In AD 642, the Arab conquest of Egypt brought an end to the region's millennium-long Greco-Roman period."
+ },
+ {
+  "label": "Declaration of Independence (US, 1776)",
+  "class": "human",
+  "kind": "political prose",
+  "source": "https://www.gutenberg.org/files/1/1-0.txt",
+  "text": "We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty, and the pursuit of Happiness. That to secure these rights, Governments are instituted among Men, deriving their just powers from the consent of the governed, That whenever any Form of Government becomes destructive of these ends, it is the Right of the People to alter or to abolish it, and to institute new Government, laying its foundation on such principles and organizing its powers in such form, as to them shall seem most likely to effect their Safety and Happiness. Prudence, indeed, will dictate that Governments long established should not be changed for light and transient causes; and accordingly all experience hath shown, that mankind are more disposed to suffer, while evils are sufferable, than to right themselves by abolishing the forms to which they are accustomed. But when a long train of abuses and usurpations, pursuing invariably the same Object evinces a design to reduce them under absolute Despotism, it is their right, it is their duty, to throw off such Government, and to provide new Guards for their future security. --Such has been the patient sufferance of these Colonies; and such is now the necessity which constrains them to alter their former Systems of Government. The history of the present King of Great Britain is a history of repeated injuries and usurpations, all having in direct object the establishment of an absolute Tyranny over these States. To prove this, let Facts be submitted to a candid world."
  }
 ],
   ai: [
@@ -1503,7 +1514,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
             '<dt>measured</dt><dd>' + esc(s.value) + '</dd>' +
             '<dt>signal score</dt><dd>' + pct + ' / 100 toward AI</dd>' +
             '<dt>weight</dt><dd>' + Math.round(s.weight * 100) + '% of the index</dd>' +
-            '<dt>contribution</dt><dd>' + s.contribution.toFixed(1) + ' points of the final number</dd>' +
+            '<dt>contribution</dt><dd>' + (s.contribution || 0).toFixed(1) + ' points of the final number</dd>' +
             '<dt>reference</dt><dd>' + esc(s.ref) + '</dd>' +
             s.detail.map(function (d) { return '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>'; }).join('') +
           '</dl>' +
@@ -1536,7 +1547,9 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 
   function askModel(text) {
     state.modelStatus = 'running';
+    state.lastErr = '';
     renderResult();
+    renderModelCard();
     var payload = text.slice(0, MODEL.maxChars);
     var body = {
       model: MODEL.model,
@@ -1822,6 +1835,13 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     }).join('');
   }
 
+  window.addEventListener('error', function (e) {
+    var box = document.getElementById('errBox');
+    if (!box) return;
+    box.hidden = false;
+    box.textContent = 'This page hit an error: ' + (e.message || 'unknown') + '. The measurements above may be incomplete.';
+  });
+
   /* ---------------- boot ---------------- */
   var styles = document.createElement('style');
   styles.textContent = '.modelrow{display:flex;gap:26px;align-items:center;flex-wrap:wrap}' +
@@ -1845,4 +1865,4 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 })();
 </script>
 </body>
-</html>
+  </html>
