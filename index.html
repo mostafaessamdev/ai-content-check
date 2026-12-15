@@ -1334,7 +1334,7 @@ var I18N = {
     'method.li5': 'Images are judged on metadata only. Stripped files are reported as unjudgeable, never guessed at.',
     'method.li6': 'Pixel watermarks such as SynthID are invisible to this tool and to any browser-only tool.',
     'method.li7': 'The reference set is small and hand-assembled. It is documented above so it can be replaced with a proper labelled corpus.',
-    'method.version': 'v1.1 &middot; 15 Dec 2026 &middot; single static file &middot; no dependencies &middot; no tracking',
+    'method.version': 'v1.1 · 15 Dec 2026 · single static file · no dependencies · no tracking',
     'join.and': ' and ',
     'brand.sub': 'AI content evidence report',
     'nav.offline': 'Offline',
@@ -1401,7 +1401,7 @@ var I18N = {
     'img.facts.sigs': 'signatures', 'img.facts.parts': 'container parts', 'img.facts.none': 'none found', 'img.facts.na': 'not read',
     'ev.strong': 'strong', 'ev.moderate': 'moderate', 'ev.weak': 'weak', 'ev.none': 'none',
 
-    'model.title': 'Model judge', 'model.hint': '{label} &middot; sends the text to {host}',
+    'model.title': 'Model judge', 'model.hint': '{label} · sends the text to {host}',
     'model.notAsked': 'Not asked yet.', 'model.ask': 'Ask the model', 'model.retry': 'Try the model again',
     'model.running': 'Asking the model for a second opinion. It usually takes a few seconds.',
     'model.estimate': 'model estimate', 'model.confidence': 'model confidence: {v}',
@@ -1542,7 +1542,7 @@ var I18N = {
     'method.li5': 'الصور تُحكم من البيانات الوصفية فقط. الملفات المنزوعة البيانات تُوصف بأنها غير قابلة للحكم، ولا يُخمَّن فيها.',
     'method.li6': 'العلامات المائية في البكسلات مثل SynthID غير مرئية لهذه الأداة ولا لأي أداة تعمل في المتصفح.',
     'method.li7': 'المجموعة المرجعية صغيرة ومجمَّعة يدويًا. وهي موثقة بالأعلى حتى يمكن استبدالها بمدونة موسومة حقيقية.',
-    'method.version': 'الإصدار ١.١ &middot; ١٥ ديسمبر ٢٠٢٦ &middot; ملف ثابت واحد &middot; بلا اعتماديات &middot; بلا تتبّع',
+    'method.version': 'الإصدار ١.١ · ١٥ ديسمبر ٢٠٢٦ · ملف ثابت واحد · بلا اعتماديات · بلا تتبّع',
     'join.and': ' و',
     'brand.sub': 'تقرير أدلة على المحتوى المولَّد بالذكاء الاصطناعي',
     'nav.offline': 'يعمل بلا إنترنت',
@@ -1609,7 +1609,7 @@ var I18N = {
     'img.facts.sigs': 'التوقيعات', 'img.facts.parts': 'أجزاء الحاوية', 'img.facts.none': 'لا يوجد', 'img.facts.na': 'لم تُقرأ',
     'ev.strong': 'قوي', 'ev.moderate': 'متوسط', 'ev.weak': 'ضعيف', 'ev.none': 'لا شيء',
 
-    'model.title': 'مراجعة النموذج', 'model.hint': '{label} &middot; يرسل النص إلى {host}',
+    'model.title': 'مراجعة النموذج', 'model.hint': '{label} · يرسل النص إلى {host}',
     'model.notAsked': 'لم يُسأل بعد.', 'model.ask': 'اسأل النموذج', 'model.retry': 'أعد المحاولة',
     'model.running': 'جارٍ سؤال النموذج عن رأي ثانٍ. عادةً يستغرق ثوانٍ.',
     'model.estimate': 'تقدير النموذج', 'model.confidence': 'ثقة النموذج: {v}',
@@ -2105,7 +2105,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
           var j = parseModel(out.content);
           if (!j || j.ai_likelihood === undefined || j.ai_likelihood === null) {
             state.modelStatus = 'failed';
-            state.lastErr = 'The model replied in a form this page could not read. Its raw answer is below.';
+            state.lastErr = t('model.unreadable');
             state.model = { ok: false, raw: String(out.content).slice(0, 1200), ms: out.ms };
             combine();
             return;
@@ -2140,9 +2140,11 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     var m2 = String(last && last.message || last || 'unknown error');
     var rt = /retry after (\d+)/i.exec(m2);
     if (last && last.code === 'FREE_LIMIT') {
-      state.lastErr = 'The free public model allows one reply every 45 seconds. Try again in ' + (rt ? rt[1] + ' seconds.' : 'a moment.');
+      state.lastErr = t('model.rateLimited', { v: (rt ? rt[1] + 's' : '45s') });
     } else if (/invalid model or alias/i.test(m2)) {
-      state.lastErr = 'The free public endpoint is currently rejecting its own model name on this network, on both of its routes. That is their outage, not a problem with the text. The local measurements above stand on their own, and you can point the judge at your own endpoint below.';
+      state.lastErr = t('model.aliasDown');
+    } else if (last && last.code === 'TIMEOUT') {
+      state.lastErr = t('model.timeout', { v: Math.round(MODEL.timeoutMs / 1000) });
     } else {
       state.lastErr = m2;
     }
@@ -2517,4 +2519,4 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 })();
 </script>
 </body>
-  </html>
+      </html>
