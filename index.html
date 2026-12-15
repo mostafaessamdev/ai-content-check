@@ -957,6 +957,9 @@ var SignalImage = (function () {
     { re: /dreamstudio/i, label: 'DreamStudio', kind: 'generator' },
     { re: /playground\s?(ai|v2)/i, label: 'Playground AI', kind: 'generator' },
     { re: /bing image creator|designer\.microsoft/i, label: 'Microsoft Designer', kind: 'generator' },
+    { re: /diffusers|huggingface/i, label: 'Diffusers / Hugging Face pipeline', kind: 'generator' },
+    { re: /sdxl|sd-?xl|stable-diffusion-xl/i, label: 'SDXL', kind: 'generator' },
+    { re: /\bsana\b/i, label: 'NVIDIA Sana', kind: 'generator' },
     { re: /synthid/i, label: 'SynthID reference', kind: 'provenance' },
     { re: /c2pa|content credentials|contentauth|jumbf/i, label: 'C2PA / Content Credentials', kind: 'provenance' },
     { re: /adobe\s*photoshop|lightroom|camera raw/i, label: 'Adobe Photoshop / Lightroom', kind: 'editor' },
@@ -1118,6 +1121,7 @@ var SignalImage = (function () {
     '1024x1792': 'DALL\u00b7E 3 tall',
     '1536x1024': 'gpt-image-1 landscape',
     '1024x1536': 'gpt-image-1 portrait',
+    '768x768': 'SD 2.x, Flux or Sana default square',
     '512x512': 'Stable Diffusion 1.5 base',
     '512x768': 'Stable Diffusion 1.5 portrait',
     '768x512': 'Stable Diffusion 1.5 landscape',
@@ -1212,20 +1216,37 @@ var SignalImage = (function () {
     var msgs = report.signatures.filter(function (s) { return s.kind === 'messenger'; });
     var metaKeys = Object.keys(report.meta);
 
-    var promptLike = metaKeys.filter(function (k) { return /parameter|prompt|workflow|negative|steps|sampler|seed|cfg/i.test(k); });
+    var CAMERA_KEYS = /^(Make|Model|LensModel|LensMake|Orientation|XResolution|YResolution|ResolutionUnit|DateTime|DateTimeOriginal|DateTimeDigitized|ExposureTime|FNumber|ISO|FocalLength|Flash|PixelXDimension|PixelYDimension|ImageWidth|ImageHeight|BodySerialNumber|CameraOwnerName|LensSpecification|Copyright|Artist)$/;
+    var scanVals = '';
+    metaKeys.forEach(function (k) { if (!CAMERA_KEYS.test(k)) scanVals += ' ' + report.meta[k]; });
+    var scanLower = scanVals.toLowerCase();
+    var PROMPT_MARKS = [
+      ['prompt', /\bprompt\b/], ['negative prompt', /negative[_ ]?prompt/], ['seed', /\bseed\b/],
+      ['sampling steps', /\bsteps\b/], ['sampler', /\bsampler\b/], ['CFG / guidance', /\b(cfg|guidance[_ ]?scale)\b/],
+      ['checkpoint', /\b(checkpoint|safetensors|diffusers)\b/], ['workflow graph', /\bworkflow\b/], ['LoRA', /\blora\b/]
+    ];
+    var promptLike = PROMPT_MARKS.filter(function (m) { return m[1].test(scanLower); }).map(function (m) { return m[0]; });
+    var promptQuote = '';
+    var pm = /"prompt"\s*:\s*"([^"]{4,140})"/i.exec(scanVals) || /\bprompt\s*[:=]\s*([^,\n]{6,140})/i.exec(scanVals);
+    if (pm) promptQuote = pm[1].trim();
+    var CAMERA_BRANDS = /canon|nikon|sony|fujifilm|fuji|panasonic|lumix|olympus|om digital|leica|pentax|ricoh|sigma|hasselblad|phase one|dji|gopro|insta360|apple|iphone|samsung|galaxy|google|pixel|xiaomi|redmi|huawei|oneplus|motorola|nokia|kodak|casio|epson|blackmagic|zte|oppo|vivo|realme|honor/i;
+    var makeModel = String(report.meta['Make'] || '') + ' ' + String(report.meta['Model'] || '');
+    var recognisedCamera = CAMERA_BRANDS.test(makeModel);
     var software = report.meta['Software'] || report.meta['CreatorTool'] || '';
 
     if (report.hasJumbf || prov.some(function (p) { return /C2PA/i.test(p.label); })) {
       ev.push({ tag: 'strong', text: 'C2PA / JUMBF provenance container present in the file. This is a signed manifest: the strongest evidence this tool can report.' });
     }
     if (promptLike.length) {
-      ev.push({ tag: 'strong', text: 'Generation parameters found in the metadata: ' + promptLike.slice(0, 4).join(', ') + '. Diffusion tools write these; cameras do not.' });
+      ev.push({ tag: 'strong', text: 'Generation parameters found in the metadata: ' + promptLike.slice(0, 5).join(', ') + '. Diffusion tools write these; cameras do not.' + (promptQuote ? ' The prompt recorded in the file reads "' + promptQuote + '".' : '') });
     }
     if (gens.length) {
       ev.push({ tag: 'strong', text: 'Generator signature in the file: ' + gens.map(function (g) { return g.label; }).join(', ') + '.' });
     }
-    if (report.camera.length) {
-      ev.push({ tag: 'moderate', text: 'Camera capture metadata present: ' + report.camera.slice(0, 5).join(', ') + '. Cameras write this; most generators do not. It can be copied or forged.' });
+    if (report.camera.length >= 3 && recognisedCamera) {
+      ev.push({ tag: 'moderate', text: 'Camera capture metadata present from a recognised camera maker (' + makeModel.trim() + '): ' + report.camera.slice(0, 5).join(', ') + '. It can be copied or forged, but it is not something a generator normally writes.' });
+    } else if (report.camera.length && !recognisedCamera && makeModel.trim()) {
+      ev.push({ tag: 'weak', text: 'A device maker is recorded ("' + makeModel.trim() + '") but it is not a camera brand this tool recognises. Treat that field as unverified.' });
     }
     if (eds.length) {
       ev.push({ tag: 'weak', text: 'Editor signature found: ' + eds.map(function (e) { return e.label; }).join(', ') + '. Evidence of editing, not of generation.' });
@@ -1255,7 +1276,7 @@ var SignalImage = (function () {
       }
     } else if (gens.length || promptLike.length) {
       report.verdict = { kind: 'gen', title: 'Generator metadata found', body: 'The file carries a signature or parameters left by an AI image tool. Metadata can be edited, but a prompt or a diffusion parameter block is rarely written by accident.' };
-    } else if (report.camera.length >= 3) {
+    } else if (report.camera.length >= 3 && recognisedCamera) {
       report.verdict = { kind: 'cam', title: 'Camera capture metadata present', body: 'The EXIF block names a camera, a lens or exposure settings. That is evidence the file came out of a camera pipeline, though EXIF can be copied between files and says nothing about later edits.' };
     } else if (eds.length) {
       report.verdict = { kind: 'edit', title: 'Edited, generation not declared', body: 'An image editor left its name in the file and no generator did. That fits a photo that was edited, and it also fits a generated image that was opened and re-saved.' };
@@ -1901,4 +1922,4 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 })();
 </script>
 </body>
-  </html>
+     </html>
