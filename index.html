@@ -1878,7 +1878,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
   var esc = function (s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   };
-  var state = { local: null, model: null, combined: null, text: '', modelStatus: 'idle', lastErr: '', cooldownUntil: 0, imgRep: null, imgName: '' };
+  var state = { local: null, model: null, combined: null, text: '', modelStatus: 'idle', lastErr: '', cooldownUntil: 0, imgRep: null, imgName: '', errKey: '', errVars: null };
 
   /* ---------------- tabs ---------------- */
   function showTab(name) {
@@ -2090,6 +2090,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
   async function askModel(text) {
     state.modelStatus = 'running';
     state.lastErr = '';
+    state.errKey = '';
     renderResult();
     renderModelCard();
     var payload = text.slice(0, MODEL.maxChars);
@@ -2140,11 +2141,14 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     var m2 = String(last && last.message || last || 'unknown error');
     var rt = /retry after (\d+)/i.exec(m2);
     if (last && last.code === 'FREE_LIMIT') {
-      state.lastErr = t('model.rateLimited', { v: (rt ? rt[1] + 's' : '45s') });
+      state.errKey = 'model.rateLimited';
+      state.errVars = { v: (rt ? rt[1] + 's' : '45s') };
     } else if (/invalid model or alias/i.test(m2)) {
-      state.lastErr = t('model.aliasDown');
+      state.errKey = 'model.aliasDown';
+      state.errVars = null;
     } else if (last && last.code === 'TIMEOUT') {
-      state.lastErr = t('model.timeout', { v: Math.round(MODEL.timeoutMs / 1000) });
+      state.errKey = 'model.timeout';
+      state.errVars = { v: Math.round(MODEL.timeoutMs / 1000) };
     } else {
       state.lastErr = m2;
     }
@@ -2244,7 +2248,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
         '<div class="hl" style="max-height:180px">' + esc(M.raw) + '</div>' +
         '<div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">' + esc(t('model.retry')) + '</button></div>';
     } else if (st === 'failed') {
-      body = '<p class="lead" style="color:#f2c274">' + esc(state.lastErr) + '</p>' +
+      body = '<p class="lead" style="color:#f2c274">' + esc(state.errKey ? t(state.errKey, state.errVars) : state.lastErr) + '</p>' +
         (state.cooldownUntil > Date.now() ? '<p class="lead" style="font-size:12.5px">' + t('model.cooldown', { v: Math.ceil((state.cooldownUntil - Date.now()) / 1000) }) + '</p>' : '') +
         '<p class="lead" style="font-size:12.5px">' + esc(t('model.localStands')) + '</p>' +
         '<div class="btnrow"><button class="btn btn-sm" id="btnModelRetry">' + esc(t('model.retry')) + '</button></div>';
