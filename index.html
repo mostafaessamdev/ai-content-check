@@ -1890,8 +1890,19 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     $$('#imgResult .card').forEach(function (c, i) { c.style.animationDelay = (i * 60) + 'ms'; });
   }
 
+  var lastFileSig = '';
   function handleImage(file) {
     if (!file) return;
+    var sig = [file.name, file.size, file.lastModified].join(':');
+    if (sig === lastFileSig) return;
+    lastFileSig = sig;
+    $('#imgResult').hidden = false;
+    $('#verdictCard').className = 'verdictcard v-none';
+    $('#verdictTitle').textContent = 'Reading the file...';
+    $('#verdictBody').textContent = 'Parsing ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB) on this device.';
+    $('#evidenceList').innerHTML = '';
+    $('#metaTable').innerHTML = '<tbody></tbody>';
+    $('#techTable').innerHTML = '<tbody></tbody>';
     var prev = $('#imgPreview'), img = $('#imgPreviewImg');
     if (/^image\//.test(file.type)) {
       var url = URL.createObjectURL(file);
@@ -1899,16 +1910,38 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
       img.src = url; prev.style.display = 'block';
     } else { prev.style.display = 'none'; }
     var fr = new FileReader();
+    fr.onerror = function () {
+      $('#verdictCard').className = 'verdictcard v-none';
+      $('#verdictTitle').textContent = 'The file could not be read';
+      $('#verdictBody').textContent = 'The browser refused to read this file. Try choosing it again from Files.';
+    };
     fr.onload = function () {
-      var bytes = new Uint8Array(fr.result);
-      var rep = SignalImage.analyze(bytes, file.name, file.type);
-      renderImage(rep, file.name);
-      $('#imgResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try {
+        var bytes = new Uint8Array(fr.result);
+        var rep = SignalImage.analyze(bytes, file.name, file.type);
+        renderImage(rep, file.name);
+        var el = document.getElementById('imgResult');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        $('#verdictCard').className = 'verdictcard v-none';
+        $('#verdictTitle').textContent = 'The file could not be analysed';
+        $('#verdictBody').textContent = 'This page hit an error reading the file: ' + String(err && err.message || err) + '. Nothing was guessed in its place.';
+      }
     };
     fr.readAsArrayBuffer(file);
   }
 
-  $('#imgFile').addEventListener('change', function (e) { handleImage(e.target.files && e.target.files[0]); });
+  var imgInput = $('#imgFile');
+  ['change', 'input'].forEach(function (evName) {
+    imgInput.addEventListener(evName, function (e) {
+      var f = e.target && e.target.files && e.target.files[0];
+      if (f) handleImage(f);
+    });
+  });
+  setTimeout(function () {
+    var f = imgInput.files && imgInput.files[0];
+    if (f) handleImage(f);
+  }, 700);
   var dz = $('#dropZone');
   ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
@@ -1972,4 +2005,4 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
 })();
 </script>
 </body>
-  </html>
+                     </html>
