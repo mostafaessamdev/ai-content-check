@@ -1909,16 +1909,9 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
       img.onload = function () { URL.revokeObjectURL(url); };
       img.src = url; prev.style.display = 'block';
     } else { prev.style.display = 'none'; }
-    var fr = new FileReader();
-    fr.onerror = function () {
-      $('#verdictCard').className = 'verdictcard v-none';
-      $('#verdictTitle').textContent = 'The file could not be read';
-      $('#verdictBody').textContent = 'The browser refused to read this file. Try choosing it again from Files.';
-    };
-    fr.onload = function () {
+    var done = function (buf) {
       try {
-        var bytes = new Uint8Array(fr.result);
-        var rep = SignalImage.analyze(bytes, file.name, file.type);
+        var rep = SignalImage.analyze(new Uint8Array(buf), file.name, file.type);
         renderImage(rep, file.name);
         var el = document.getElementById('imgResult');
         if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1928,7 +1921,19 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
         $('#verdictBody').textContent = 'This page hit an error reading the file: ' + String(err && err.message || err) + '. Nothing was guessed in its place.';
       }
     };
-    fr.readAsArrayBuffer(file);
+    var failRead = function (err) {
+      $('#verdictCard').className = 'verdictcard v-none';
+      $('#verdictTitle').textContent = 'The file could not be read';
+      $('#verdictBody').textContent = 'The browser refused to read this file (' + String(err && err.message || err) + '). Try choosing it again from Files.';
+    };
+    if (file.arrayBuffer) {
+      file.arrayBuffer().then(done).catch(failRead);
+    } else {
+      var fr = new FileReader();
+      fr.onerror = function () { failRead(new Error('FileReader error')); };
+      fr.onload = function () { done(fr.result); };
+      fr.readAsArrayBuffer(file);
+    }
   }
 
   var imgInput = $('#imgFile');
