@@ -1339,6 +1339,7 @@ var I18N = {
     'method.li7': 'The reference set is small and hand-assembled. It is documented above so it can be replaced with a proper labelled corpus.',
     'method.version': 'v1.1 · 15 Dec 2026 · single static file · no dependencies · no tracking',
     'join.and': ' and ',
+    'class.human': 'human', 'class.ai': 'ai',
     'brand.sub': 'AI content evidence report',
     'nav.offline': 'Offline',
     'tab.text': 'Text', 'tab.image': 'Image', 'tab.method': 'Method',
@@ -1547,6 +1548,7 @@ var I18N = {
     'method.li7': 'المجموعة المرجعية صغيرة ومجمَّعة يدويًا. وهي موثقة بالأعلى حتى يمكن استبدالها بمدونة موسومة حقيقية.',
     'method.version': 'الإصدار ١.١ · ١٥ ديسمبر ٢٠٢٦ · ملف ثابت واحد · بلا اعتماديات · بلا تتبّع',
     'join.and': ' و',
+    'class.human': 'بشري', 'class.ai': 'آلي',
     'brand.sub': 'تقرير أدلة على المحتوى المولَّد بالذكاء الاصطناعي',
     'nav.offline': 'يعمل بلا إنترنت',
     'tab.text': 'نص', 'tab.image': 'صورة', 'tab.method': 'المنهجية',
@@ -2462,7 +2464,7 @@ var RUBRIC = 'You are a forensic writing analyst. Judge whether the TEXT below w
     $('#baselineTable').querySelector('tbody').innerHTML = rows.map(function (r) {
       var m = SignalText._internals.oneMetrics(r.s.text);
       return '<tr><td><b>' + esc(r.s.label) + '</b><div style="color:var(--faint);font-size:11.5px">' + esc(r.s.kind) + ' &middot; ' + esc(r.s.source) + '</div></td>' +
-        '<td class="num" style="color:' + (r.cls === 'ai' ? '#f9a3a3' : '#7fe3d5') + '">' + r.cls + '</td>' +
+        '<td class="num" style="color:' + (r.cls === 'ai' ? '#f9a3a3' : '#7fe3d5') + '">' + esc(t('class.' + r.cls)) + '</td>' +
         '<td class="num">' + m.words + '</td><td class="num">' + m.burst.toFixed(2) + '</td>' +
         '<td class="num">' + m.stock.toFixed(1) + '</td><td class="num">' + (m.rep4 * 100).toFixed(1) + '%</td></tr>';
     }).join('');
